@@ -1,17 +1,18 @@
 abstract class Routes {
-  static const INITIAL = '/';
-  static const HOME = '/home';
-  static const LOGIN = '/login';
-  static const CADASTRO = '/cadastro';
-  static const MAP = '/map';
-  static const BILLING_CONFIG = '/billing/config';
-  static const VEHICLE_DETAILS = '/vehicle/details';
-  static const CLIENTS = '/admin/clients';
-  static const TRIP_DETAILS = '/tripDetails';
-  static const NOTIFICATIONS = '/notifications';
-  static const NOTIFICATION_CONFIG = '/notification/config';
-  static const CLIENTS_DETAILS = '/admin/clients/details';
-  static const CLIENTS_CREATE = '/admin/clients/create';
-  static const LEGACY_TOLERANCE = '/admin/clients/legacy-tolerance';
-  static const DEVICE_CREATE = '/admin/devices/create';
+  static const preferences = '/preferences';
+  static const initial = '/';
+  static const home = '/home';
+  static const login = '/login';
+  static const cadastro = '/cadastro';
+  static const map = '/map';
+  static const billingConfig = '/billing/config';
+  static const vehicleDetails = '/vehicle/details';
+  static const clients = '/admin/clients';
+  static const tripDetails = '/tripDetails';
+  static const notifications = '/notifications';
+  static const notificationConfig = '/notification/config';
+  static const clientsDetails = '/admin/clients/details';
+  static const clientsCreate = '/admin/clients/create';
+  static const legacyTolerance = '/admin/clients/legacy-tolerance';
+  static const deviceCreate = '/admin/devices/create';
 }

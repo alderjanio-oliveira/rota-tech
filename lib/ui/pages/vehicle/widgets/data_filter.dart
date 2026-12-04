@@ -1,7 +1,8 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/ui/controllers/vehicles/vehicles_detail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class DateFilterCard extends StatelessWidget {
   final VehicleDetailsController controller;
@@ -12,7 +13,7 @@ class DateFilterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
             Expanded(
@@ -20,11 +21,7 @@ class DateFilterCard extends StatelessWidget {
                 () => TextButton(
                   onPressed: controller.pickStartDate,
                   child: Text(
-                    controller.startDate.value == null
-                        ? 'Data início'
-                        : DateFormat(
-                            'dd/MM/yyyy',
-                          ).format(controller.startDate.value!),
+                    controller.startDate.value == null ? AppCopy.current.startDate : AppCopy.date(controller.startDate.value!),
                   ),
                 ),
               ),
@@ -34,17 +31,13 @@ class DateFilterCard extends StatelessWidget {
                 () => TextButton(
                   onPressed: controller.pickEndDate,
                   child: Text(
-                    controller.endDate.value == null
-                        ? 'Data fim'
-                        : DateFormat(
-                            'dd/MM/yyyy',
-                          ).format(controller.endDate.value!),
+                    controller.endDate.value == null ? AppCopy.current.endDate : AppCopy.date(controller.endDate.value!),
                   ),
                 ),
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.search),
+              icon: Icon(Icons.search),
               onPressed: controller.searchKmByPeriod,
             ),
           ],

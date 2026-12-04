@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/core/services/notication_config_service.dart';
 import 'package:app_tracking/data/notification_state.dart';
 import 'package:app_tracking/ui/model/notification_config_model.dart';
@@ -43,6 +44,6 @@ class NotificationConfigController extends GetxController {
     _service.saveNotificationConfig(notificationConfig.toJson());
     _notificationState.load();
     loadConfig();
-    Get.snackbar('Salvo', 'Preferências de notificação atualizadas.');
+    Get.snackbar(AppCopy.current.saved, AppCopy.current.notificationPreferencesUpdated);
   }
 }

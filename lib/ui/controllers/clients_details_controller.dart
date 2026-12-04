@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/app/models/client_model.dart';
 import 'package:app_tracking/app/services/client_admin_service.dart';
 import 'package:app_tracking/core/services/remainder_messenger_service.dart';
@@ -31,7 +32,8 @@ class ClientsDetailsController extends GetxController {
   final RxBool isLoadingLinks = false.obs;
   final RxBool isLinking = false.obs;
 
-  List<DeviceModel> get linkedDevices => linkedDevicesList.toList();
+  List<DeviceModel> get linkedDevices =>
+      linkedDevicesList.map((device) => vehicle.list.firstWhereOrNull((live) => live.id == device.id) ?? device).toList();
 
   List<DeviceModel> get availableDevices {
     final search = vehicleSearch.value.trim().toLowerCase();
@@ -103,6 +105,8 @@ class ClientsDetailsController extends GetxController {
       final devices = await clientAdminService.getLinkedDevices(client.id);
       linkedDevicesList.assignAll(devices);
       linkedDeviceIds.assignAll(devices.map((device) => device.id));
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotLoadClientDevices);
     } finally {
       isLoadingLinks.value = false;
     }
@@ -115,19 +119,20 @@ class ClientsDetailsController extends GetxController {
   }
 
   Future<void> saveClient() async {
+    if (isSaving.value) return;
     final expiration = expiresAt.value;
     if (expiration == null) {
-      Get.snackbar('Vencimento obrigatório', 'Informe a data de expiração do cliente.');
+      Get.snackbar(AppCopy.current.dueDateRequired, AppCopy.current.enterTheClientSExpirationDate);
       return;
     }
 
     if (nameController.text.trim().isEmpty) {
-      Get.snackbar('Nome obrigatório', 'Informe o nome do cliente.');
+      Get.snackbar(AppCopy.current.nameRequired, AppCopy.current.enterTheClientSName);
       return;
     }
 
     if (emailController.text.trim().isEmpty) {
-      Get.snackbar('E-mail obrigatório', 'Informe o e-mail do cliente.');
+      Get.snackbar(AppCopy.current.emailRequired, AppCopy.current.enterTheClientSEmail);
       return;
     }
 
@@ -143,22 +148,28 @@ class ClientsDetailsController extends GetxController {
       );
 
       if (updated == null) {
-        Get.snackbar('Erro', 'Não foi possível atualizar o cliente.');
+        Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotUpdateTheClient);
         return;
       }
 
       client = updated.copyWith(devices: linkedDevices);
       clientName.value = updated.name;
       passwordController.clear();
-      Get.snackbar('Sucesso', 'Cliente atualizado com sucesso.');
+      Get.snackbar(AppCopy.current.success, AppCopy.current.clientUpdatedSuccessfully);
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotUpdateTheClient);
     } finally {
       isSaving.value = false;
     }
   }
 
   Future<void> sendClientInfoMessage() async {
-    final message = messageServiceWhatsApp.buildClientInfoMessage(client, deviceCount: linkedDevicesList.length);
-    await _sendWhatsAppMessage(message);
+    try {
+      final message = messageServiceWhatsApp.buildClientInfoMessage(client, deviceCount: linkedDevicesList.length);
+      await _sendWhatsAppMessage(message);
+    } on BillingConfigException catch (e) {
+      Get.snackbar(AppCopy.current.incompleteSettings, e.message);
+    }
   }
 
   Future<void> sendBillingMessage() async {
@@ -172,7 +183,7 @@ class ClientsDetailsController extends GetxController {
       );
       await _sendWhatsAppMessage(message);
     } on BillingConfigException catch (e) {
-      Get.snackbar('Configuração incompleta', e.message);
+      Get.snackbar(AppCopy.current.incompleteSettings, e.message);
     }
   }
 
@@ -184,29 +195,28 @@ class ClientsDetailsController extends GetxController {
   Future<void> _sendWhatsAppMessage(String message) async {
     final phoneClient = phoneController.text.trim().isNotEmpty ? phoneController.text : client.phone;
     if (phoneClient == null || phoneClient.trim().isEmpty) {
-      Get.snackbar('Telefone não encontrado', 'Informe o telefone do cliente antes de enviar a mensagem.');
+      Get.snackbar(AppCopy.current.phoneNumberMissing, AppCopy.current.enterTheClientSPhoneNumberBeforeSending);
       return;
     }
 
     final phone = phoneClient.replaceAll(RegExp(r'\D'), '');
     if (phone.isEmpty) {
-      Get.snackbar('Telefone inválido', 'O telefone do cliente não possui números válidos.');
+      Get.snackbar(AppCopy.current.invalidPhoneNumber, AppCopy.current.theClientSPhoneNumberIsInvalid);
       return;
     }
 
     final uri = Uri.parse('https://wa.me/55$phone?text=${Uri.encodeComponent(message)}');
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      Get.snackbar('Erro', 'Não foi possível abrir o WhatsApp');
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotOpenWhatsapp);
     }
   }
 
   void confirmLink(DeviceModel device) {
     Get.defaultDialog(
-      title: 'Vincular veículo',
-      middleText: 'Deseja vincular ${device.name} ao cliente ${client.name}?',
-      textCancel: 'Cancelar',
-      textConfirm: 'Vincular',
-      onCancel: () => Get.back(),
+      title: AppCopy.current.linkVehicle,
+      middleText: AppCopy.current.confirmLink(device.name, client.name),
+      textCancel: AppCopy.current.cancel,
+      textConfirm: AppCopy.current.link,
       onConfirm: () {
         Get.back();
         link(device);
@@ -215,7 +225,9 @@ class ClientsDetailsController extends GetxController {
   }
 
   Future<void> link(DeviceModel device) async {
+    if (isLinking.value) return;
     try {
+      isLinking.value = true;
       isLinking.value = true;
       final success = await clientAdminService.linkDevice(userId: client.id, deviceId: device.id);
 
@@ -224,10 +236,12 @@ class ClientsDetailsController extends GetxController {
         linkedDevicesList.add(device);
         vehicleSearchController.clear();
         vehicleSearch.value = '';
-        Get.snackbar('Sucesso', 'Veículo vinculado ao cliente.');
+        Get.snackbar(AppCopy.current.success, AppCopy.current.vehicleLinkedToTheClient);
       } else {
-        Get.snackbar('Erro', 'Falha ao vincular veículo.');
+        Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotLinkTheVehicle);
       }
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCompleteTheOperation);
     } finally {
       isLinking.value = false;
     }
@@ -235,11 +249,10 @@ class ClientsDetailsController extends GetxController {
 
   void confirmUnlink(DeviceModel device) {
     Get.defaultDialog(
-      title: 'Remover vínculo',
-      middleText: 'Deseja remover ${device.name} deste cliente?',
-      textCancel: 'Cancelar',
-      textConfirm: 'Remover',
-      onCancel: () => Get.back(),
+      title: AppCopy.current.unlink,
+      middleText: AppCopy.current.confirmUnlink(device.name),
+      textCancel: AppCopy.current.cancel,
+      textConfirm: AppCopy.current.remove,
       onConfirm: () {
         Get.back();
         unlink(device);
@@ -248,28 +261,29 @@ class ClientsDetailsController extends GetxController {
   }
 
   Future<void> unlink(DeviceModel device) async {
+    if (isLinking.value) return;
     try {
+      isLinking.value = true;
       isLinking.value = true;
       final success = await clientAdminService.unlinkDevice(userId: client.id, deviceId: device.id);
 
       if (success) {
         linkedDeviceIds.remove(device.id);
         linkedDevicesList.removeWhere((item) => item.id == device.id);
-        Get.snackbar('Sucesso', 'Vínculo removido.');
+        Get.snackbar(AppCopy.current.success, AppCopy.current.vehicleUnlinked);
       } else {
-        Get.snackbar('Erro', 'Falha ao remover vínculo.');
+        Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotUnlinkTheVehicle);
       }
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCompleteTheOperation);
     } finally {
       isLinking.value = false;
     }
   }
 
   String formatDate(DateTime? date) {
-    if (date == null) return 'Selecionar data';
+    if (date == null) return AppCopy.current.selectDate;
 
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-
-    return '$day/$month/${date.year}';
+    return AppCopy.date(date);
   }
 }

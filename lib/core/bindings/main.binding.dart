@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/services/traccar_socket_service.dart';
 import 'package:app_tracking/app/services/reverse_geocode_service.dart';
 import 'package:app_tracking/app/services/traccar_service.dart';
 import 'package:app_tracking/app/services/vehicle_services.dart';
@@ -15,6 +16,7 @@ class MainBinding implements Bindings {
   @override
   void dependencies() {
     Get.put(UserSessionService(), permanent: true);
+    Get.put(TraccarWebSocketService(session: Get.find<UserSessionService>()), permanent: true);
     Get.lazyPut<ReverseGeocodeService>(() => ReverseGeocodeService());
     Get.lazyPut<VehicleServices>(
       () => VehicleServices(geocodeService: Get.find<ReverseGeocodeService>(), session: Get.find<UserSessionService>()),

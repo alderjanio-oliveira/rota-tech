@@ -1,3 +1,6 @@
+import 'package:app_tracking/data/client_devices_exception.dart';
+import 'package:app_tracking/data/device_model.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 // lib/features/clients/controller/clients_admin_controller.dart
 import 'package:app_tracking/app/models/client_model.dart';
 import 'package:app_tracking/app/services/traccar_service.dart';
@@ -18,6 +21,9 @@ class ClientsAdminController extends GetxController {
 
   final RxBool isLoading = false.obs;
   final RxString error = ''.obs;
+  final isLoadingDevices = false.obs;
+  final devicesError = ''.obs;
+  final deviceCountsReady = false.obs;
   final RxString search = ''.obs;
   final RxString filter = 'todos'.obs;
 
@@ -28,40 +34,57 @@ class ClientsAdminController extends GetxController {
   }
 
   Future<void> loadClients() async {
+    if (isLoading.value || isLoadingDevices.value) return;
+    isLoading.value = true;
+    error.value = '';
+    devicesError.value = '';
+    deviceCountsReady.value = false;
     try {
-      isLoading.value = true;
-      error.value = '';
-      final data = await traccarService.getClients();
-      clients.list.assignAll(data.map((e) => ClientModel.fromMap(e)).toList()..sort((a, b) => a.daysToExpire.compareTo(b.daysToExpire)));
-      loadDevicesPerUser();
-    } catch (e) {
-      error.value = 'Erro ao carregar clientes';
+      final data = await traccarService.getClients().timeout(const Duration(seconds: 20));
+      if (isClosed) return;
+      clients.list.assignAll(data.map(ClientModel.fromMap).toList()..sort((a, b) => a.daysToExpire.compareTo(b.daysToExpire)));
+    } catch (_) {
+      error.value = AppCopy.current.couldNotLoadClients;
+      return;
     } finally {
       isLoading.value = false;
     }
+    // Client results are usable immediately; link failures belong to their own state.
+    await loadDevicesPerUser();
   }
 
   Future<void> loadDevicesPerUser() async {
+    if (isLoadingDevices.value) return;
+    isLoadingDevices.value = true;
+    devicesError.value = '';
     try {
-      isLoading.value = true;
-      error.value = '';
-      final List<Map<String, dynamic>> data = await traccarService.getDevicesPerUser();
-
-      final clientMap = {for (var c in clients.list) c.id: c};
-      final deviceMap = {for (var d in vehicleState.list) d.id: d};
-      for (var item in data) {
-        final client = clientMap[item['userId']];
-        final device = deviceMap[item['deviceId']];
-
-        if (client != null && device != null) {
-          client.devices ??= [];
-          client.devices!.add(device);
-        }
+      final data = await traccarService.getDevicesPerUser(userIds: clients.list.map((client) => client.id));
+      if (isClosed) return;
+      final grouped = <int, Map<int, DeviceModel>>{};
+      final fleet = {for (final device in vehicleState.list) device.id: device};
+      for (final item in data) {
+        final userId = item['userId'] as int;
+        final deviceId = item['deviceId'] as int;
+        final device = fleet[deviceId] ?? DeviceModel.fromJson(Map<String, dynamic>.from(item['device']));
+        (grouped[userId] ??= {})[deviceId] = device;
       }
-    } catch (e) {
-      error.value = 'Erro ao carregar dispositivos por usuário';
+      // Replace links atomically: retries must not append duplicates or keep removed links.
+      clients.list.assignAll(clients.list.map((client) => client.copyWith(devices: grouped[client.id]?.values.toList() ?? [])).toList());
+      deviceCountsReady.value = true;
+    } on ClientDevicesException catch (failure) {
+      devicesError.value = switch (failure.statusCode) {
+        401 => AppCopy.current.clientLinksSessionExpired,
+        403 => AppCopy.current.clientLinksForbidden,
+        _ => switch (failure.reason) {
+          ClientDevicesFailure.timeout => AppCopy.current.clientLinksTimeout,
+          ClientDevicesFailure.invalidResponse => AppCopy.current.clientLinksInvalidResponse,
+          ClientDevicesFailure.request => '${AppCopy.current.couldNotLoadClientDevices} (HTTP ${failure.statusCode})',
+        },
+      };
+    } catch (_) {
+      devicesError.value = AppCopy.current.couldNotLoadClientDevices;
     } finally {
-      isLoading.value = false;
+      isLoadingDevices.value = false;
     }
   }
 
@@ -104,13 +127,13 @@ class ClientsAdminController extends GetxController {
   Future<void> sendMessage(ClientModel client, String message) async {
     final phoneClient = client.phone;
     if (phoneClient == null || phoneClient.trim().isEmpty) {
-      Get.snackbar('Telefone não encontrado', 'Informe o telefone do cliente antes de enviar a mensagem.');
+      Get.snackbar(AppCopy.current.phoneNumberMissing, AppCopy.current.enterTheClientSPhoneNumberBeforeSending);
       return;
     }
 
     final phone = phoneClient.replaceAll(RegExp(r'\D'), '');
     if (phone.isEmpty) {
-      Get.snackbar('Telefone inválido', 'O telefone do cliente não possui números válidos.');
+      Get.snackbar(AppCopy.current.invalidPhoneNumber, AppCopy.current.theClientSPhoneNumberIsInvalid);
       return;
     }
 
@@ -119,7 +142,7 @@ class ClientsAdminController extends GetxController {
     final uri = Uri.parse('https://wa.me/55$phone?text=$encoded');
 
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      Get.snackbar('Erro', 'Não foi possível abrir o WhatsApp');
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotOpenWhatsapp);
     } else {
       // markClientAsNotified(client);
     }
@@ -127,14 +150,14 @@ class ClientsAdminController extends GetxController {
 
   void _showBillingConfigError(String message) {
     Get.defaultDialog(
-      title: 'Configuração incompleta',
-      middleText: '$message\n\nDeseja abrir as configurações de cobrança agora?',
-      textCancel: 'Agora não',
+      title: AppCopy.current.incompleteSettings,
+      middleText: AppCopy.current.openBillingSettings(message),
+      textCancel: AppCopy.current.notNow,
       textConfirm: 'Configurar',
       onCancel: () => Get.back(),
       onConfirm: () {
         Get.back();
-        Get.toNamed(Routes.BILLING_CONFIG);
+        Get.toNamed(Routes.billingConfig);
       },
     );
   }

@@ -1,3 +1,6 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/ui/theme/app_colors.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:flutter/material.dart';
 
 class TripCard extends StatelessWidget {
@@ -18,19 +21,19 @@ class TripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: const TextStyle(fontSize: 16)),
-                const SizedBox(width: 8),
+                Text(label, style: TextStyle(fontSize: 16)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     "${valueKm ?? ' - '} km",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -38,15 +41,15 @@ class TripCard extends StatelessWidget {
                 ),
                 OutlinedButton(
                   onPressed: onReset,
-                  child: const Text("Zerar"),
+                  child: Text(AppCopy.current.reset),
                 ),
               ],
             ),
             ListTile(
               contentPadding: EdgeInsets.all(0),
               horizontalTitleGap: 0,
-              leading: Icon(Icons.warning_sharp, color: Colors.orange),
-              title: Text('você será notificado em ${target.text} kms'),
+              leading: Icon(Icons.warning_sharp, color: StatusTone.warning.foreground(context)),
+              title: Text(AppCopy.current.willNotify(target.text)),
             ),
           ],
         ),

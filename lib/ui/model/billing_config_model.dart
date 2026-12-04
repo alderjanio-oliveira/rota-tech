@@ -1,3 +1,5 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
+
 class BillingConfig {
   final String companyName;
   final String pixKey;
@@ -46,6 +48,10 @@ Também prezamos pela transparência:
 
 Seguimos à disposição.
 ''';
+
+  String get localizedClientInfoMessage => clientInfoMessage.trim().isEmpty || clientInfoMessage == defaultClientInfoMessage
+      ? AppCopy.current.defaultWelcome(toleranceDays.toString())
+      : clientInfoMessage;
 
   Map<String, dynamic> toJson() => {
     'companyName': companyName,

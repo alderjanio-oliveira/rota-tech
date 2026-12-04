@@ -1,6 +1,9 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/ui/controllers/billing_config_controller.dart';
 import 'package:app_tracking/ui/model/billing_config_model.dart';
 import 'package:flutter/material.dart';
+import 'package:app_tracking/core/services/remainder_messenger_service.dart';
 import 'package:get/get.dart';
 
 class BillingConfigPage extends GetView<BillingConfigController> {
@@ -9,86 +12,103 @@ class BillingConfigPage extends GetView<BillingConfigController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Configurações de Cobrança')),
+      appBar: AppBar(title: Text(AppCopy.current.billingSettings)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSpacing.lg),
         children: [
           TextField(
-            decoration: const InputDecoration(labelText: 'Nome da empresa'),
+            decoration: InputDecoration(labelText: AppCopy.current.companyName),
             onChanged: (v) => controller.companyName.value = v,
-            controller: TextEditingController(text: controller.companyName.value),
+            controller: controller.companyNameInput,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<PixKeyType>(
             initialValue: controller.pixKeyType.value,
-            items: PixKeyType.values.map((e) => DropdownMenuItem(value: e, child: Text(e.name.toUpperCase()))).toList(),
+            items: PixKeyType.values
+                .map((e) => DropdownMenuItem(value: e, child: Text(ReminderMessageService().pixKeyTypeLabel(e))))
+                .toList(),
             onChanged: (v) => controller.pixKeyType.value = v!,
-            decoration: const InputDecoration(labelText: 'Tipo de chave PIX'),
+            decoration: InputDecoration(labelText: AppCopy.current.pixKeyType),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md),
           TextField(
-            decoration: const InputDecoration(labelText: 'Chave PIX'),
+            decoration: InputDecoration(labelText: AppCopy.current.pixKey),
             onChanged: (v) => controller.pixKey.value = v,
-            controller: TextEditingController(text: controller.pixKey.value),
+            controller: controller.pixKeyInput,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md),
           TextField(
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Valor por veículo',
-              helperText: 'O total do cliente = esse valor × quantidade de veículos dele',
+            decoration: InputDecoration(
+              labelText: AppCopy.current.pricePerVehicle,
+              helperText: AppCopy.current.clientTotalThisPriceNumberOfVehicles,
             ),
             onChanged: (v) => controller.pricePerDevice.value = double.tryParse(v.replaceAll(',', '.')) ?? 0.0,
-            controller: TextEditingController(text: controller.pricePerDevice.value.toString()),
+            controller: controller.priceInput,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md),
           TextField(
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Juros diário após vencimento (%)'),
+            decoration: InputDecoration(labelText: AppCopy.current.dailyInterestAfterDueDate),
             onChanged: (v) => controller.dailyInterestPercent.value = double.tryParse(v.replaceAll(',', '.')) ?? 1.5,
-            controller: TextEditingController(text: controller.dailyInterestPercent.value.toString()),
+            controller: controller.interestInput,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md),
           TextField(
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Tolerância antes de bloquear (dias)',
-              helperText: 'O vencimento continua igual — o cliente só é bloqueado de verdade esses dias depois.',
+            decoration: InputDecoration(
+              labelText: AppCopy.current.gracePeriodBeforeBlockingDays,
+              helperText: AppCopy.current.theDueDateStaysTheSameAccessIsBlockedAfterThisGracePeriod,
             ),
             onChanged: (v) => controller.toleranceDays.value = int.tryParse(v) ?? 10,
-            controller: TextEditingController(text: controller.toleranceDays.value.toString()),
+            controller: controller.toleranceInput,
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Mensagem de apresentação',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              TextButton.icon(
-                onPressed: controller.resetClientInfoMessage,
-                icon: const Icon(Icons.restore, size: 18),
-                label: const Text('Reset'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: controller.clientInfoMessageController,
-            minLines: 8,
-            maxLines: 14,
-            decoration: const InputDecoration(
-              alignLabelWithHint: true,
-              labelText: 'Texto enviado em "Enviar contrato"',
-              border: OutlineInputBorder(),
+          SizedBox(height: 20),
+          Card(
+            child: ListTile(
+              title: Text(AppCopy.current.welcomeMessage),
+              subtitle: Text(AppCopy.current.textUsedInSendContract),
+              leading: const Icon(Icons.message_outlined),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _BillingMessagePage(controller: controller))),
             ),
           ),
-          const SizedBox(height: 24),
-          ElevatedButton(onPressed: controller.save, child: const Text('Salvar')),
+          SizedBox(height: AppSpacing.xl),
+          ElevatedButton(onPressed: controller.save, child: Text(AppCopy.current.save)),
         ],
       ),
     );
   }
+}
+
+class _BillingMessagePage extends StatelessWidget {
+  final BillingConfigController controller;
+  const _BillingMessagePage({required this.controller});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(AppCopy.current.welcomeMessage),
+      actions: [
+        IconButton(tooltip: AppCopy.current.restore, onPressed: controller.resetClientInfoMessage, icon: const Icon(Icons.restore)),
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(AppSpacing.page),
+      children: [
+        TextField(
+          controller: controller.clientInfoMessageController,
+          minLines: 12,
+          maxLines: 24,
+          decoration: InputDecoration(labelText: AppCopy.current.welcomeMessage, alignLabelWithHint: true),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        FilledButton(
+          onPressed: () {
+            if (controller.save()) Navigator.of(context).pop();
+          },
+          child: Text(AppCopy.current.save),
+        ),
+      ],
+    ),
+  );
 }

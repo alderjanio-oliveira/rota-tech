@@ -1,3 +1,4 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// Placeholder do [DeviceCard] enquanto posição/endereço ainda não chegaram.
@@ -25,7 +26,7 @@ class _DeviceCardSkeletonState extends State<DeviceCardSkeleton> with SingleTick
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final base = Theme.of(context).colorScheme.onSurface.withOpacity(0.06 + _controller.value * 0.06);
+        final base = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06 + _controller.value * 0.06);
 
         Widget bar(double width, double height) {
           return Container(
@@ -37,33 +38,33 @@ class _DeviceCardSkeletonState extends State<DeviceCardSkeleton> with SingleTick
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             color: Theme.of(context).cardColor,
             boxShadow: [
-              BoxShadow(blurRadius: 10, color: Colors.black.withOpacity(0.05)),
+              BoxShadow(blurRadius: 10, color: Colors.black.withValues(alpha: 0.05)),
             ],
           ),
           child: Row(
             children: [
               CircleAvatar(radius: 24, backgroundColor: base),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     bar(120, 14),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     bar(70, 10),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     bar(160, 10),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     bar(60, 12),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               bar(20, 20),
             ],
           ),

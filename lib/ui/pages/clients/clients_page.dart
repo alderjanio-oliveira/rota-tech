@@ -1,3 +1,7 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/ui/components/app_state_view.dart';
+import 'package:app_tracking/ui/theme/app_colors.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:app_tracking/ui/controllers/clients_controller.dart';
 import 'package:flutter/material.dart';
@@ -11,21 +15,29 @@ class ClientsAdminPage extends StatelessWidget {
     final controller = Get.put(ClientsAdminController(Get.find()));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Clientes')),
+      appBar: AppBar(title: Text(AppCopy.current.clients)),
 
       floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Cadastrar'),
-        onPressed: () => Get.toNamed(Routes.CLIENTS_CREATE),
+        icon: Icon(Icons.person_add_alt_1),
+        label: Text(AppCopy.current.add),
+        onPressed: () => Get.toNamed(Routes.clientsCreate),
       ),
 
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
 
+        if (controller.error.value.isNotEmpty) {
+          return AppStateView(
+            icon: Icons.cloud_off_outlined,
+            title: controller.error.value,
+            actionLabel: AppCopy.current.tryAgain,
+            onAction: controller.loadClients,
+          );
+        }
         if (controller.clients.list.isEmpty) {
-          return const Center(child: Text('Nenhum cliente encontrado'));
+          return Center(child: Text(AppCopy.current.noClientsFound));
         }
 
         /// 🔥 FILTROS LOCAIS (simples e eficiente)
@@ -48,42 +60,61 @@ class ClientsAdminPage extends StatelessWidget {
         }).toList();
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.lg),
           children: [
+            if (controller.isLoadingDevices.value) const LinearProgressIndicator(),
+            if (controller.devicesError.value.isNotEmpty)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.warning_amber_outlined),
+                  title: Text(controller.devicesError.value),
+                  trailing: IconButton(
+                    tooltip: AppCopy.current.tryAgain,
+                    icon: const Icon(Icons.refresh),
+                    onPressed: controller.loadDevicesPerUser,
+                  ),
+                ),
+              ),
+
             /// 📊 KPIs
             _KpiHeader(clients: controller.clients.list),
 
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.lg),
 
             /// 🔍 BUSCA
             TextField(
               onChanged: (v) => controller.search.value = v,
               decoration: InputDecoration(
-                hintText: 'Buscar cliente...',
-                prefixIcon: const Icon(Icons.search),
+                hintText: AppCopy.current.searchClients,
+                prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
 
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
 
             /// 🎯 FILTROS
-            Row(
+            Wrap(
+              spacing: 4,
+              runSpacing: 8,
               children: [
-                _FilterChip(label: 'Todos', value: 'todos'),
-                _FilterChip(label: 'Ativos', value: 'ativos'),
-                _FilterChip(label: 'Vencidos', value: 'vencidos'),
+                _FilterChip(label: AppCopy.current.all, value: 'todos'),
+                _FilterChip(label: AppCopy.current.active, value: 'ativos'),
+                _FilterChip(label: AppCopy.current.overdue, value: 'vencidos'),
               ],
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.lg),
+
+            if (filtered.isEmpty) AppStateView(icon: Icons.search_off, title: AppCopy.current.noClientsFound),
 
             /// 📄 LISTA
             ...filtered.map((client) {
               return _ClientCard(
                 client: client,
-                onTap: () => Get.toNamed(Routes.CLIENTS_DETAILS, arguments: client),
-                onWhats: () => controller.sendWhatsAppReminder(client),
+                onTap: () => Get.toNamed(Routes.clientsDetails, arguments: client),
+                deviceCountsReady: controller.deviceCountsReady.value,
+                onWhats: controller.deviceCountsReady.value ? () => controller.sendWhatsAppReminder(client) : null,
                 onRenew: () => _confirmRenew(context, controller, client),
               );
             }),
@@ -97,16 +128,16 @@ class ClientsAdminPage extends StatelessWidget {
   void _confirmRenew(BuildContext context, ClientsAdminController controller, dynamic client) {
     Get.dialog(
       AlertDialog(
-        title: const Text("Confirmar renovação"),
-        content: Text("Deseja renovar o contrato de ${client.name}?"),
+        title: Text(AppCopy.current.confirm),
+        content: Text(AppCopy.current.confirmRenewal(client.name)),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text("Cancelar")),
+          TextButton(onPressed: () => Get.back(), child: Text(AppCopy.current.cancel)),
           ElevatedButton(
             onPressed: () {
               Get.back();
               controller.renewContract(client);
             },
-            child: const Text("Confirmar"),
+            child: Text(AppCopy.current.confirm),
           ),
         ],
       ),
@@ -127,11 +158,11 @@ class _KpiHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: _KpiBox("Total", total.toString(), Colors.blue)),
-        const SizedBox(width: 8),
-        Expanded(child: _KpiBox("Ativos", ativos.toString(), Colors.green)),
-        const SizedBox(width: 8),
-        Expanded(child: _KpiBox("Vencidos", vencidos.toString(), Colors.red)),
+        Expanded(child: _KpiBox(AppCopy.current.total, total.toString(), StatusTone.info.foreground(context))),
+        SizedBox(width: AppSpacing.sm),
+        Expanded(child: _KpiBox(AppCopy.current.active, ativos.toString(), StatusTone.success.foreground(context))),
+        SizedBox(width: AppSpacing.sm),
+        Expanded(child: _KpiBox(AppCopy.current.overdue, vencidos.toString(), StatusTone.danger.foreground(context))),
       ],
     );
   }
@@ -147,16 +178,16 @@ class _KpiBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color.withOpacity(0.1)),
+      padding: EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color.withValues(alpha: 0.1)),
       child: Column(
         children: [
           Text(
             value,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: color),
           ),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 12)),
+          SizedBox(height: AppSpacing.xs),
+          Text(label, style: TextStyle(fontSize: 12)),
         ],
       ),
     );
@@ -177,7 +208,7 @@ class _FilterChip extends StatelessWidget {
       final selected = controller.filter.value == value;
 
       return Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: EdgeInsets.only(right: 8),
         child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => controller.filter.value = value),
       );
     });
@@ -187,27 +218,34 @@ class _FilterChip extends StatelessWidget {
 class _ClientCard extends StatelessWidget {
   final dynamic client;
   final VoidCallback onTap;
-  final VoidCallback onWhats;
+  final VoidCallback? onWhats;
+  final bool deviceCountsReady;
   final VoidCallback onRenew;
 
-  const _ClientCard({required this.client, required this.onTap, required this.onWhats, required this.onRenew});
-
-  Color _statusColor(int days) {
-    if (days < 0) return Colors.red;
-    if (days <= 5) return Colors.orange;
-    return Colors.green;
-  }
+  const _ClientCard({
+    required this.client,
+    required this.onTap,
+    required this.onWhats,
+    required this.onRenew,
+    required this.deviceCountsReady,
+  });
 
   @override
   Widget build(BuildContext context) {
     final days = client.daysToExpire;
-    final color = _statusColor(days);
+    final color =
+        (days < 0
+                ? StatusTone.danger
+                : days <= 5
+                ? StatusTone.warning
+                : StatusTone.success)
+            .foreground(context);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        margin: EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Theme.of(context).cardColor),
         child: Row(
           children: [
@@ -215,36 +253,36 @@ class _ClientCard extends StatelessWidget {
             Container(
               width: 50,
               height: 50,
-              decoration: BoxDecoration(color: color.withOpacity(0.15), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
               child: Center(
                 child: Text(
-                  days == 0 ? 'Hoje' : days.toString(),
+                  days == 0 ? AppCopy.current.today : days.toString(),
                   style: TextStyle(color: color, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
 
-            const SizedBox(width: 12),
+            SizedBox(width: AppSpacing.md),
 
             /// INFO
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(client.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(client.name, style: TextStyle(fontWeight: FontWeight.bold)),
 
-                  const SizedBox(height: 4),
+                  SizedBox(height: AppSpacing.xs),
 
                   Text(
-                    client.expiresAt != null ? 'Vence em ${client.expiresAt.toLocal().toString().split(' ').first}' : 'Sem vencimento',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    client.expiresAt != null ? AppCopy.current.dueOn(AppCopy.date(client.expiresAt)) : AppCopy.current.noDueDateAlt,
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
 
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
 
                   Text(
-                    '${client.deviceCount} veículo${client.deviceCount == 1 ? '' : 's'}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    deviceCountsReady ? AppCopy.current.vehicleCount(client.deviceCount) : AppCopy.current.notAvailable,
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -253,8 +291,8 @@ class _ClientCard extends StatelessWidget {
             /// AÇÕES
             Column(
               children: [
-                IconButton(onPressed: onWhats, icon: const Icon(Icons.message)),
-                IconButton(onPressed: onRenew, icon: const Icon(Icons.refresh)),
+                IconButton(tooltip: AppCopy.current.sendPaymentReminder, onPressed: onWhats, icon: Icon(Icons.message)),
+                IconButton(tooltip: AppCopy.current.renew, onPressed: onRenew, icon: Icon(Icons.refresh)),
               ],
             ),
           ],

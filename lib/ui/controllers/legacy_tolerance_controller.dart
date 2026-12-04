@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 // Feature TEMPORÁRIA: aplica a tolerância de bloqueio aos clientes que já
 // existiam antes dela existir. Depois que todos os clientes ativos forem
 // migrados, esta tela/controller/rota podem ser removidos.
@@ -55,7 +56,7 @@ class LegacyToleranceController extends GetxController {
           clients[index] = client.copyWith(legacyToleranceAppliedAt: DateTime.now());
         }
       } else {
-        Get.snackbar('Erro', 'Não foi possível aplicar a tolerância para ${client.name}.');
+        Get.snackbar(AppCopy.current.error, AppCopy.current.graceFailed(client.name));
       }
     } finally {
       applyingIds.remove(client.id);
@@ -71,7 +72,7 @@ class LegacyToleranceController extends GetxController {
       for (final client in targets) {
         await applyToOne(client);
       }
-      Get.snackbar('Concluído', 'Tolerância aplicada a ${targets.length} cliente(s).');
+      Get.snackbar(AppCopy.current.completed, AppCopy.current.graceApplied(targets.length));
     } finally {
       isApplyingAll.value = false;
     }

@@ -1,3 +1,6 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/ui/theme/app_colors.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 // Feature TEMPORÁRIA: aplica a tolerância de bloqueio aos clientes que já
 // existiam antes dela existir. Depois que todos os clientes ativos forem
 // migrados, esta tela/controller/rota podem ser removidos.
@@ -11,36 +14,35 @@ class LegacyTolerancePage extends GetView<LegacyToleranceController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tolerância (temporário)')),
+      appBar: AppBar(title: Text(AppCopy.current.gracePeriodMigration)),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
 
         if (controller.clients.isEmpty) {
-          return const Center(child: Text('Nenhum cliente encontrado'));
+          return Center(child: Text(AppCopy.current.noClientsFound));
         }
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.lg),
           children: [
             Text(
-              'Aplica +${controller.toleranceDays} dias no bloqueio real de cada cliente (o vencimento pra cobrança não muda). '
-              'Depois que todos forem migrados, esta tela pode ser removida.',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              AppCopy.current.graceMigrationHint(controller.toleranceDays),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: controller.pending.isEmpty || controller.isApplyingAll.value ? null : controller.applyToAllPending,
                 icon: controller.isApplyingAll.value
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.playlist_add_check),
-                label: Text('Aplicar a todos pendentes (${controller.pending.length})'),
+                    ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : Icon(Icons.playlist_add_check),
+                label: Text(AppCopy.current.applyPending(controller.pending.length)),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.lg),
             ...controller.clients.map((client) => _LegacyToleranceItem(client: client, controller: controller)),
           ],
         );
@@ -64,36 +66,39 @@ class _LegacyToleranceItem extends StatelessWidget {
       final isApplying = controller.applyingIds.contains(client.id);
 
       return Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        margin: EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: Theme.of(context).cardColor),
         child: Row(
           children: [
             Icon(
               applied ? Icons.check_circle : Icons.schedule,
-              color: applied ? Colors.green : Colors.orange,
+              color: applied ? StatusTone.success.foreground(context) : StatusTone.warning.foreground(context),
               size: 22,
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(client.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
+                  Text(client.name, style: TextStyle(fontWeight: FontWeight.w600)),
+                  SizedBox(height: 2),
                   Text(
-                    applied ? 'Aplicado em ${_formatDate(appliedAt)}' : 'Pendente',
-                    style: TextStyle(fontSize: 12, color: applied ? Colors.green : Colors.orange),
+                    applied ? AppCopy.current.appliedOn(_formatDate(appliedAt)) : AppCopy.current.pending,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: applied ? StatusTone.success.foreground(context) : StatusTone.warning.foreground(context),
+                    ),
                   ),
                 ],
               ),
             ),
             if (!applied)
               isApplying
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : TextButton(
                       onPressed: () => controller.applyToOne(client),
-                      child: const Text('Aplicar'),
+                      child: Text(AppCopy.current.apply),
                     ),
           ],
         ),
@@ -102,8 +107,6 @@ class _LegacyToleranceItem extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day/$month/${date.year}';
+    return AppCopy.date(date);
   }
 }

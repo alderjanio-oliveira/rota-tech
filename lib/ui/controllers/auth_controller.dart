@@ -1,8 +1,12 @@
+import 'package:app_tracking/core/services/traccar_socket_service.dart';
+import 'package:app_tracking/core/config/trip_alert_config.dart';
+import 'package:app_tracking/data/vehicle_state.dart';
+import 'package:app_tracking/data/client_state.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 // lib/ui/controllers/auth_controller.dart
 import 'package:app_tracking/app/services/traccar_service.dart';
 import 'package:app_tracking/core/services/auth_service.dart';
 import 'package:app_tracking/core/services/auth_storage_service.dart';
-import 'package:app_tracking/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:workmanager/workmanager.dart';
@@ -31,8 +35,8 @@ class AuthController extends GetxController {
   void onInit() {
     super.onInit();
     Workmanager().registerOneOffTask(
-      Constants.taskTripAlert,
-      Constants.taskTripAlert,
+      TripAlertConfig.task,
+      TripAlertConfig.task,
       initialDelay: Duration(seconds: 20), // Aguarda 10 segundos para garantir que o app esteja totalmente inicializado
     );
     _loadRememberedCredentials();
@@ -61,22 +65,37 @@ class AuthController extends GetxController {
 
       if (success) {
         isLoggedIn.value = true;
-        if (rememberMe.value) await authStorageService.saveCredentials(email: email, password: password);
+        if (rememberMe.value) {
+          await authStorageService.saveCredentials(email: email, password: password);
+        } else {
+          await authStorageService.clear();
+        }
         return true;
       } else {
-        errorMessage.value = 'Credenciais inválidas';
+        errorMessage.value = AppCopy.current.invalidCredentials;
         return false;
       }
     } catch (e) {
-      errorMessage.value = 'Erro ao fazer login: $e';
+      errorMessage.value = AppCopy.current.couldNotCompleteTheOperation;
       return false;
     } finally {
       isLoading.value = false;
     }
   }
 
+  @override
+  void onClose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.onClose();
+  }
+
   void logout() {
+    if (Get.isRegistered<TraccarWebSocketService>()) Get.find<TraccarWebSocketService>().disconnect();
     authService.logout();
+    authStorageService.clear();
+    if (Get.isRegistered<VehicleState>()) Get.find<VehicleState>().clearSession();
+    if (Get.isRegistered<ClientState>()) Get.find<ClientState>().list.clear();
     isLoggedIn.value = false;
   }
 }

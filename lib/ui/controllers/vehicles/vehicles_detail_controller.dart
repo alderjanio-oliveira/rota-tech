@@ -1,3 +1,8 @@
+import 'package:app_tracking/ui/components/whatsapp_composer.dart';
+import 'package:app_tracking/core/services/whatsapp_service.dart';
+import 'package:app_tracking/core/services/mileage_target_message_service.dart';
+import 'package:app_tracking/core/services/user_session_service.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/app/models/client_model.dart';
 import 'package:app_tracking/app/services/traccar_service.dart';
 import 'package:app_tracking/data/device_model.dart';
@@ -15,9 +20,14 @@ class VehicleDetailsController extends GetxController {
   final DeviceModel device;
   final VehicleState vehicleState;
 
-  VehicleDetailsController({required this.traccarService, required this.device, required this.vehicleState});
+  VehicleDetailsController({required this.traccarService, required this.device, required this.vehicleState, WhatsAppService? whatsapp})
+    : whatsapp = whatsapp ?? WhatsAppService();
+  final WhatsAppService whatsapp;
+  final isOpeningTargetMessage = false.obs;
 
   final RxBool isLoading = false.obs;
+  final mileageError = RxnString();
+  Future<void> reloadReminders() => _loadActiveReminder();
 
   final Rxn<DateTime> startDate = Rxn<DateTime>();
   final Rxn<DateTime> endDate = Rxn<DateTime>();
@@ -128,19 +138,19 @@ class VehicleDetailsController extends GetxController {
     final phone = liveDevice.phone ?? '';
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) {
-      Get.snackbar('Telefone não encontrado', 'Este dispositivo não tem número de chip cadastrado.');
+      Get.snackbar(AppCopy.current.phoneNumberMissing, AppCopy.current.thisDeviceHasNoSimPhoneNumber);
       return;
     }
 
     final uri = Uri(scheme: 'sms', path: digits, queryParameters: {'body': buildCommand(command)});
     if (!await launchUrl(uri)) {
-      Get.snackbar('Erro', 'Não foi possível abrir o app de mensagens.');
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotOpenTheMessagingApp);
     }
   }
 
   void copyCommand(SmsCommandTemplate command) {
     Clipboard.setData(ClipboardData(text: buildCommand(command)));
-    Get.snackbar('Copiado', 'Comando copiado pra área de transferência.');
+    Get.snackbar(AppCopy.current.copied, AppCopy.current.commandCopiedToClipboard);
   }
 
   Future<void> _loadLinkedClient() async {
@@ -170,6 +180,7 @@ class VehicleDetailsController extends GetxController {
   Future<void> _loadActiveReminder() async {
     try {
       isLoadingReminder.value = true;
+      reminderError.value = null;
       final raw = await traccarService.getDistanceReminders(device.id);
       final reminders = raw.map(DistanceReminder.fromJson).toList();
 
@@ -178,6 +189,8 @@ class VehicleDetailsController extends GetxController {
       final history = reminders.where((r) => !r.isPending).toList()
         ..sort((a, b) => (b.confirmedAt ?? b.cancelledAt ?? DateTime(0)).compareTo(a.confirmedAt ?? a.cancelledAt ?? DateTime(0)));
       reminderHistory.value = history;
+    } catch (_) {
+      reminderError.value = AppCopy.current.couldNotLoadData;
     } finally {
       isLoadingReminder.value = false;
     }
@@ -191,7 +204,7 @@ class VehicleDetailsController extends GetxController {
 
     final total = _totalDistance;
     if (total == null) {
-      reminderError.value = 'Odômetro do veículo ainda indisponível.';
+      reminderError.value = AppCopy.current.vehicleOdometerIsNotAvailableYet;
       return false;
     }
 
@@ -217,19 +230,52 @@ class VehicleDetailsController extends GetxController {
       await _loadActiveReminder();
       return true;
     } catch (e) {
-      reminderError.value = e.toString();
+      reminderError.value = AppCopy.current.couldNotSaveTheReminder;
       return false;
     } finally {
       isSavingReminder.value = false;
     }
   }
 
+  Future<void> sendTargetByWhatsApp() async {
+    if (isOpeningTargetMessage.value || !Get.find<UserSessionService>().isAdmin.value) return;
+    isOpeningTargetMessage.value = true;
+    try {
+      final current = activeReminder.value;
+      final traveled = reminderTraveledKm;
+      final total = liveDevice.odometerKm;
+      if (current == null) {
+        Get.snackbar(AppCopy.current.attention, AppCopy.current.noActiveTarget);
+        return;
+      }
+      if (traveled == null || total == null || traveled < 0) {
+        Get.snackbar(AppCopy.current.attention, AppCopy.current.odometerUnavailable);
+        return;
+      }
+      if (linkedClient.value == null) await _loadLinkedClient();
+      final client = linkedClient.value;
+      final message = MileageTargetMessageService.build(
+        client: client?.name ?? '',
+        vehicle: liveDevice.name,
+        reminder: current.name,
+        traveledKm: traveled,
+        targetKm: current.thresholdDistance / 1000,
+        totalKm: total,
+      );
+      await composeWhatsAppMessage(phone: client?.phone, message: message, service: whatsapp);
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCompleteTheOperation);
+    } finally {
+      isOpeningTargetMessage.value = false;
+    }
+  }
+
   Future<void> pickStartDate() async {
-    startDate.value = await _pickDate();
+    startDate.value = await _pickDate() ?? startDate.value;
   }
 
   Future<void> pickEndDate() async {
-    endDate.value = await _pickDate();
+    endDate.value = await _pickDate() ?? endDate.value;
   }
 
   Future<DateTime?> _pickDate() async {
@@ -237,14 +283,22 @@ class VehicleDetailsController extends GetxController {
   }
 
   Future<void> searchKmByPeriod() async {
-    dailyKm.value = await traccarService.getDailyDistance(deviceId: device.id, day: DateTime.now()) ?? 0.0;
-    if (startDate.value == null || endDate.value == null) return;
-
-    isLoading.value = true;
-
-    dailyKmList.value = await traccarService.getDistanceByDay(deviceId: device.id, from: startDate.value!, to: endDate.value!);
-    totalKm.value = dailyKmList.fold(0.0, (sum, item) => sum + item.km);
-
-    isLoading.value = false;
+    if (isLoading.value) return;
+    final from = startDate.value;
+    final to = endDate.value;
+    if (from == null || to == null || from.isAfter(to)) {
+      Get.snackbar(AppCopy.current.attention, AppCopy.current.checkYourEntriesAndTryAgain);
+      return;
+    }
+    try {
+      isLoading.value = true;
+      mileageError.value = null;
+      dailyKmList.value = await traccarService.getDistanceByDay(deviceId: device.id, from: from, to: to);
+      totalKm.value = dailyKmList.fold(0.0, (sum, item) => sum + item.km);
+    } catch (_) {
+      mileageError.value = AppCopy.current.couldNotLoadData;
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

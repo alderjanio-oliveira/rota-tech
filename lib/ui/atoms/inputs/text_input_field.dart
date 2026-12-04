@@ -40,60 +40,10 @@ class TextInputField extends StatelessWidget {
       onEditingComplete: onEditingComplete,
       style: theme.textTheme.bodyMedium,
 
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hintText,
-        errorText: errorText,
-
-        /// ICON
-        suffixIcon: suffixIcon,
-
-        /// 🔥 PADDING
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-
-        /// 🔥 ESTILO BASE
-        filled: true,
-        fillColor: theme.cardColor,
-
-        /// 🔥 BORDA PADRÃO
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-
-        /// 🔥 FOCO
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: theme.colorScheme.primary,
-            width: 1.5,
-          ),
-        ),
-
-        /// 🔥 ERRO
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: theme.colorScheme.error,
-          ),
-        ),
-
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: theme.colorScheme.error,
-            width: 1.5,
-          ),
-        ),
-
-        /// 🔥 LABEL STYLE
-        labelStyle: TextStyle(
-          color: theme.textTheme.bodySmall?.color,
-        ),
-      ),
+      textInputAction: onEditingComplete == null ? TextInputAction.next : TextInputAction.done,
+      autocorrect: !obscureText && keyboardType != TextInputType.emailAddress,
+      enableSuggestions: !obscureText,
+      decoration: InputDecoration(labelText: label, hintText: hintText, errorText: errorText, suffixIcon: suffixIcon),
     );
   }
 }

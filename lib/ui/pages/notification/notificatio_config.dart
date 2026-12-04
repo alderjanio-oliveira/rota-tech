@@ -1,6 +1,9 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/ui/theme/app_colors.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/core/ui/drawer/scaffold/app_scaffold.dart';
 import 'package:app_tracking/ui/atoms/button/primary.dart';
-import 'package:app_tracking/ui/controllers/notification/notificationConfig_controller.dart';
+import 'package:app_tracking/ui/controllers/notification/notification_config_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,49 +13,49 @@ class NotificationConfigPage extends GetView<NotificationConfigController> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: AppBar(title: const Text('Configurações de Notificação')),
+      appBar: AppBar(title: Text(AppCopy.current.notificationSettings)),
       body: Obx(() {
         final enabled = controller.isEnabled.value;
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.lg),
           children: [
             _MasterSwitchCard(value: enabled, onChanged: controller.setEnabled),
-            const SizedBox(height: 24),
-            Text('Tipos de alerta', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
+            SizedBox(height: AppSpacing.xl),
+            Text(AppCopy.current.alertTypes, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            SizedBox(height: AppSpacing.xs),
             Text(
-              'Escolha quais eventos devem gerar notificações no app.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
+              AppCopy.current.chooseWhichEventsTriggerNotifications,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             _AlertTile(
               icon: Icons.battery_alert_outlined,
-              title: 'Bateria desconectada',
-              description: 'Avisa quando o rastreador perder alimentação da bateria do veículo.',
+              title: AppCopy.current.powerDisconnected,
+              description: AppCopy.current.notifyWhenTheTrackerLosesVehiclePower,
               value: controller.chargeAlert.value,
               enabled: enabled,
               onChanged: controller.setChargeAlert,
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             _AlertTile(
               icon: Icons.route_outlined,
-              title: 'Meta de quilometragem',
-              description: 'Avisa quando um veículo atingir a meta configurada na Trip A.',
+              title: AppCopy.current.mileageTarget,
+              description: AppCopy.current.notifyWhenAVehicleReachesItsTripATarget,
               value: controller.tripAlert.value,
               enabled: enabled,
               onChanged: controller.setTripAlert,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpacing.sm),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                'O sino no veículo e o aviso nos detalhes aparecem sempre que a meta for batida, mesmo com as notificações desligadas.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
+                AppCopy.current.theVehicleBadgeAndDetailNoticeRemainVisibleWhenTheTargetIsReachedEvenWithNotificationsDisa,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
-            const SizedBox(height: 28),
-            PrimaryButton(text: 'Salvar', onPressed: controller.saveConfig),
+            SizedBox(height: 28),
+            PrimaryButton(text: AppCopy.current.save, onPressed: controller.saveConfig),
           ],
         );
       }),
@@ -68,32 +71,35 @@ class _MasterSwitchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = value ? Colors.green : Colors.grey;
+    final color = value ? StatusTone.success.foreground(context) : Colors.grey;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black.withOpacity(0.05))],
+        boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black.withValues(alpha: 0.05))],
       ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(0.12)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.12)),
             alignment: Alignment.center,
             child: Icon(Icons.notifications_active_outlined, color: color),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
+          SizedBox(width: AppSpacing.md),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Notificações', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(AppCopy.current.notifications, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 SizedBox(height: 2),
-                Text('Ative para receber os alertas abaixo.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                Text(
+                  AppCopy.current.enableToReceiveTheAlertsBelow,
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -124,30 +130,30 @@ class _AlertTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       opacity: enabled ? 1 : 0.45,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: [BoxShadow(blurRadius: 8, color: Colors.black.withOpacity(0.04))],
+          boxShadow: [BoxShadow(blurRadius: 8, color: Colors.black.withValues(alpha: 0.04))],
         ),
         child: Row(
           children: [
             Icon(icon, size: 22, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 12),
+            SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text(description, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  Text(title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  SizedBox(height: 2),
+                  Text(description, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: AppSpacing.sm),
             Switch(value: value, onChanged: enabled ? onChanged : null),
           ],
         ),

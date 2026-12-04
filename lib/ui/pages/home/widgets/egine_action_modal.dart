@@ -1,56 +1,48 @@
-import 'package:app_tracking/core/ui/drawer/scaffold/safe_area/app_safe_area.dart';
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:flutter/material.dart';
 
+/// An unknown reported state does not prevent an explicit command.
 class EngineActionModal {
   static Future<void> show({required BuildContext context, required VoidCallback onEngineOn, required VoidCallback onEngineOff}) {
-    return showModalBottomSheet(
+    return showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) {
-        return AppSafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.help_outline, size: 48),
-                const SizedBox(height: 12),
-                const Text('Estado do motor indefinido', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                const Text('O que você deseja fazer?', textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        icon: const Icon(Icons.lock_open),
-                        label: const Text('Ligar motor'),
-                        onPressed: () {
-                          Navigator.pop(context);
-                          onEngineOn();
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.lock),
-                        label: const Text('Desligar motor'),
-                        onPressed: () {
-                          Navigator.pop(context);
-                          onEngineOff();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(AppCopy.current.unknownLockState, style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              Text(AppCopy.current.unknownLockCommandHint),
+              const SizedBox(height: AppSpacing.xl),
+              FilledButton.icon(
+                icon: const Icon(Icons.lock_outline),
+                label: Text(AppCopy.current.blockVehicle),
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  onEngineOff();
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.lock_open_outlined),
+                label: Text(AppCopy.current.unblockVehicle),
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  onEngineOn();
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(onPressed: () => Navigator.of(sheetContext).pop(), child: Text(AppCopy.current.cancel)),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

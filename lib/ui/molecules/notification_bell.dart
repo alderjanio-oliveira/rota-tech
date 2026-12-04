@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:app_tracking/data/notification_state.dart';
 import 'package:flutter/material.dart';
@@ -9,21 +10,20 @@ class NotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Get.find<NotificationState>();
-    Future.microtask(state.loadNotifications);
 
     return Obx(() {
       final count = state.unreadCount.value;
 
       return IconButton(
-        tooltip: 'Notificações',
+        tooltip: AppCopy.current.notifications,
         onPressed: () {
           state.loadNotifications();
-          Get.toNamed(Routes.NOTIFICATIONS);
+          Get.toNamed(Routes.notifications);
         },
         icon: Badge(
           isLabelVisible: count > 0,
           label: Text(count > 99 ? '99+' : count.toString()),
-          child: const Icon(Icons.notifications_outlined),
+          child: Icon(Icons.notifications_outlined),
         ),
       );
     });

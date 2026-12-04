@@ -1,10 +1,11 @@
+import 'package:app_tracking/core/config/storage_keys.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthStorageService {
-  static const _keyEmail = 'auth_email';
-  static const _keyRememberMe = 'auth_remember_me';
-  static const _keyPassword = 'auth_password';
+  static const _keyEmail = StorageKeys.authEmail;
+  static const _keyRememberMe = StorageKeys.authRememberMe;
+  static const _keyPassword = StorageKeys.authPassword;
 
   final FlutterSecureStorage _secureStorage;
 

@@ -1,23 +1,32 @@
+import 'package:app_tracking/app/services/traccar_service.dart';
+import 'package:app_tracking/core/services/traccar_socket_service.dart';
+import 'package:app_tracking/core/config/map_tracking_config.dart';
+import 'package:app_tracking/data/vehicle_state.dart';
+import 'package:app_tracking/ui/pages/map/widgets/map_controls.dart';
+import 'package:app_tracking/ui/pages/map/widgets/vehicle_marker.dart';
+import 'package:app_tracking/ui/pages/map/widgets/vehicle_info_card.dart';
+import 'package:app_tracking/ui/components/app_state_view.dart';
+import 'package:app_tracking/ui/components/device_status.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'dart:async';
 
 import 'package:app_tracking/core/routes/app_routes.dart';
-import 'package:app_tracking/ui/atoms/status_badge.dart';
 import 'package:app_tracking/ui/controllers/map_controller.dart';
 import 'package:app_tracking/ui/model/positiion_model.dart';
 import 'package:app_tracking/ui/molecules/modal/modal_generic_molecule.dart';
 import 'package:app_tracking/ui/pages/home/widgets/egine_action_modal.dart';
 import 'package:app_tracking/ui/theme/app_colors.dart';
-import 'package:app_tracking/utils/utils.dart';
+import 'package:app_tracking/utils/vehicle_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class MapWidget extends StatefulWidget {
   final int? deviceId;
+  final TileProvider? tileProvider;
 
   /// Restringe o mapa a esses devices (ex.: todas as motos de um cliente).
   /// Tem prioridade sobre [deviceId].
@@ -35,17 +44,24 @@ class MapWidget extends StatefulWidget {
   /// o mapa centraliza e seleciona ele.
   final RxString? searchQuery;
 
-  const MapWidget({super.key, this.deviceId, this.deviceIds, this.filterLabel, this.height, this.searchQuery});
+  const MapWidget({super.key, this.deviceId, this.deviceIds, this.filterLabel, this.height, this.searchQuery, this.tileProvider});
 
   @override
   State<MapWidget> createState() => _MapWidgetState();
 }
 
 class _MapWidgetState extends State<MapWidget> {
-  final controller = Get.find<MapCustomController>();
+  late final controller = MapCustomController(
+    Get.find<TraccarService>(),
+    Get.find<TraccarWebSocketService>(),
+    MapTrackingConfig(mode: TrailMode.byPoints, value: 2000),
+    Get.find<VehicleState>(),
+  );
   final MapController mapController = MapController();
 
   bool _initialCameraSet = false;
+  bool _mapReady = false;
+  late final void Function(LatLng) _onPositionUpdated;
   bool _followVehicle = true;
   int? _selectedDeviceId;
 
@@ -57,11 +73,13 @@ class _MapWidgetState extends State<MapWidget> {
 
     controller.init(deviceId: widget.deviceId, deviceIds: widget.deviceIds, filterLabel: widget.filterLabel);
 
-    controller.onPositionUpdated = (position) {
-      if (_followVehicle && controller.devices.length == 1) {
+    _onPositionUpdated = (position) {
+      if (mounted && _mapReady && _followVehicle && controller.devices.length == 1) {
         mapController.move(position, mapController.camera.zoom);
       }
     };
+
+    controller.onPositionUpdated = _onPositionUpdated;
 
     if (widget.searchQuery != null) {
       _searchSub = widget.searchQuery!.listen(_focusFromSearch);
@@ -71,21 +89,33 @@ class _MapWidgetState extends State<MapWidget> {
   @override
   void dispose() {
     _searchSub?.cancel();
+    if (identical(controller.onPositionUpdated, _onPositionUpdated)) controller.onPositionUpdated = null;
+    controller.onClose();
+    mapController.dispose();
     super.dispose();
   }
 
   void _focusFromSearch(String query) {
-    final q = Utils.normalizeSearch(query.trim());
-    if (q.isEmpty) return;
-
-    final matches = controller.devices.where((d) => Utils.normalizeSearch(d.name).contains(q)).toList();
-    if (matches.length != 1) return;
+    if (!mounted || !_mapReady) return;
+    final q = VehicleSearch.query(query);
+    final matches = _visibleDevices.where((device) => device.latitude != 0 || device.longitude != 0).toList();
+    setState(() {
+      if (!matches.any((device) => device.id == _selectedDeviceId)) _selectedDeviceId = null;
+    });
+    if (matches.isEmpty) return;
+    if (q.isEmpty || matches.length > 1) {
+      _setInitialZoom(matches);
+      return;
+    }
 
     final device = matches.first;
     controller.clearRoute();
     setState(() => _selectedDeviceId = device.id);
     mapController.move(LatLng(device.latitude, device.longitude), 17);
   }
+
+  List<DevicePosition> get _visibleDevices =>
+      controller.devices.where((device) => VehicleSearch.matches(device.name, widget.searchQuery?.value ?? '')).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +127,13 @@ class _MapWidgetState extends State<MapWidget> {
         FlutterMap(
           mapController: mapController,
           options: MapOptions(
+            onPositionChanged: (_, hasGesture) {
+              if (hasGesture && _followVehicle) setState(() => _followVehicle = false);
+            },
+            onMapReady: () {
+              _mapReady = true;
+              if (widget.searchQuery != null) _focusFromSearch(widget.searchQuery!.value);
+            },
             onTap: (_, __) {
               controller.clearRoute();
               setState(() {
@@ -108,6 +145,7 @@ class _MapWidgetState extends State<MapWidget> {
             /// TILE — Mapbox streets-v12 / dark-v11. Atenção: ordem padrão
             /// {z}/{x}/{y} (diferente da Esri, que usava {z}/{y}/{x}).
             TileLayer(
+              tileProvider: widget.tileProvider,
               urlTemplate:
                   'https://api.mapbox.com/styles/v1/mapbox/${isDark ? "dark-v11" : "streets-v12"}/tiles/{z}/{x}/{y}{r}'
                   '?access_token=${dotenv.env['MAP_BOX_TOKEN']}',
@@ -127,13 +165,13 @@ class _MapWidgetState extends State<MapWidget> {
                       Polyline(
                         points: segment,
                         strokeWidth: 4,
-                        color: AppColors.primary.withOpacity(0.85),
+                        color: AppColors.primary.withValues(alpha: 0.85),
                         borderStrokeWidth: 1.5,
-                        borderColor: (isDark ? Colors.black : Colors.white).withOpacity(0.6),
+                        borderColor: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.6),
                       ),
               ];
 
-              if (polylines.isEmpty) return const SizedBox();
+              if (polylines.isEmpty) return SizedBox();
 
               return PolylineLayer(polylines: polylines);
             }),
@@ -142,17 +180,17 @@ class _MapWidgetState extends State<MapWidget> {
             /// trilha (que é o caminho já percorrido; essa é a pra chegar lá).
             Obx(() {
               final route = controller.routeToDevice.value;
-              if (route == null || route.length < 2) return const SizedBox();
+              if (route == null || route.length < 2) return SizedBox();
 
               return PolylineLayer(
                 polylines: [
                   Polyline(
                     points: route,
                     strokeWidth: 5,
-                    color: Colors.blueAccent.withOpacity(0.9),
+                    color: Colors.blueAccent.withValues(alpha: 0.9),
                     pattern: StrokePattern.dashed(segments: [12, 8]),
                     borderStrokeWidth: 1.5,
-                    borderColor: (isDark ? Colors.black : Colors.white).withOpacity(0.6),
+                    borderColor: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.6),
                   ),
                 ],
               );
@@ -160,13 +198,13 @@ class _MapWidgetState extends State<MapWidget> {
 
             /// MARKERS
             Obx(() {
-              final validDevices = controller.devices.where((d) => d.latitude != 0 && d.longitude != 0).toList();
+              final validDevices = _visibleDevices.where((d) => (d.latitude != 0 || d.longitude != 0)).toList();
 
-              if (validDevices.isEmpty) return const SizedBox();
+              if (validDevices.isEmpty) return SizedBox();
 
               if (!_initialCameraSet) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  _setInitialZoom(validDevices);
+                  if (mounted && _mapReady) _setInitialZoom(validDevices);
                 });
                 _initialCameraSet = true;
               }
@@ -197,15 +235,15 @@ class _MapWidgetState extends State<MapWidget> {
                         children: [
                           Transform.rotate(
                             angle: d.heading * (pi / 180),
-                            child: _VehicleMarker(isActive: d.ignition, isSelected: isSelected),
+                            child: VehicleMarker(status: DeviceStatus.communication(d.status), isSelected: isSelected),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.black.withOpacity(0.7), borderRadius: BorderRadius.circular(6)),
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(6)),
                             child: Text(
                               d.name,
-                              style: const TextStyle(color: Colors.white, fontSize: 10),
+                              style: TextStyle(color: Colors.white, fontSize: 10),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -228,11 +266,47 @@ class _MapWidgetState extends State<MapWidget> {
           ],
         ),
 
+        Obx(() {
+          if (controller.loading.value) return const Center(child: CircularProgressIndicator());
+          if (controller.loadError.value != null && controller.devices.isEmpty) {
+            return AppStateView(
+              icon: Icons.cloud_off_outlined,
+              title: AppCopy.current.couldNotLoadData,
+              actionLabel: AppCopy.current.tryAgain,
+              onAction: controller.loadDevices,
+            );
+          }
+          if (_visibleDevices.where((d) => (d.latitude != 0 || d.longitude != 0)).isEmpty) {
+            return AppStateView(
+              icon: Icons.location_off_outlined,
+              title: VehicleSearch.query(widget.searchQuery?.value ?? "").isNotEmpty && _visibleDevices.isEmpty
+                  ? AppCopy.current.noDevicesFound
+                  : AppCopy.current.noPositionAvailable,
+              description: AppCopy.current.waitingForTrackerLocationData,
+            );
+          }
+          return const SizedBox.shrink();
+        }),
+
+        Positioned(
+          top: 76,
+          left: 16,
+          right: 16,
+          child: Obx(
+            () => controller.loadError.value != null && controller.devices.isNotEmpty
+                ? MaterialBanner(
+                    content: Text(controller.loadError.value!),
+                    actions: [TextButton(onPressed: controller.loadDevices, child: Text(AppCopy.current.tryAgain))],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+
         /// TROCAR VEÍCULO (um por um)
         Positioned(
           top: 16,
           right: 16,
-          child: _MapButton(icon: Icons.swap_horiz, onTap: _selectNextDevice),
+          child: MapControlButton(icon: Icons.swap_horiz, onTap: _selectNextDevice),
         ),
 
         /// BALÃO DE FILTRO (ex.: "motos do cliente X") — some ao tocar no x.
@@ -244,7 +318,7 @@ class _MapWidgetState extends State<MapWidget> {
             final label = controller.filterLabel.value;
             if (label == null) return const SizedBox.shrink();
 
-            return _FilterBadge(label: label, onClear: _clearFilter);
+            return MapFilterBadge(label: label, onClear: _clearFilter);
           }),
         ),
 
@@ -255,57 +329,71 @@ class _MapWidgetState extends State<MapWidget> {
           right: 16,
           bottom: 16,
           child: Obx(() {
-            final device = controller.devices.firstWhereOrNull((d) => d.id == _selectedDeviceId);
+            final device = _visibleDevices.firstWhereOrNull((d) => d.id == _selectedDeviceId);
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .55),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (device != null) ...[
-                      _MapButton(icon: Icons.visibility, onTap: () => _openDetails(device)),
-                      const SizedBox(width: 10),
-                      _MapButton(icon: device.blocked == true ? Icons.lock : Icons.lock_open, onTap: () => _toggleLock(device)),
-                      const SizedBox(width: 10),
-                    ],
-                    _MapButton(icon: Icons.my_location, onTap: _centerMap),
-                    const SizedBox(width: 10),
-                    _MapButton(
-                      icon: _followVehicle ? Icons.gps_fixed : Icons.gps_not_fixed,
-                      onTap: () {
-                        setState(() => _followVehicle = !_followVehicle);
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      runSpacing: 8,
+                      children: [
+                        if (device != null) ...[
+                          MapControlButton(icon: Icons.visibility, onTap: () => _openDetails(device)),
+                          SizedBox(width: 10),
+                          MapControlButton(
+                            icon: device.blocked == null
+                                ? Icons.lock_outline
+                                : device.blocked == true
+                                ? Icons.lock
+                                : Icons.lock_open,
+                            onTap: () => _toggleLock(device),
+                          ),
+                          SizedBox(width: 10),
+                        ],
+                        MapControlButton(icon: Icons.my_location, onTap: _centerMap),
+                        SizedBox(width: 10),
+                        MapControlButton(
+                          icon: _followVehicle ? Icons.gps_fixed : Icons.gps_not_fixed,
+                          onTap: () {
+                            setState(() => _followVehicle = !_followVehicle);
+                          },
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10),
+                    AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+                      transitionBuilder: (child, animation) {
+                        final slide = Tween(begin: Offset(0, 1), end: Offset.zero).animate(animation);
+
+                        return SlideTransition(
+                          position: slide,
+                          child: FadeTransition(opacity: animation, child: child),
+                        );
                       },
+                      child: device == null
+                          ? SizedBox()
+                          : GestureDetector(
+                              key: ValueKey(device.id),
+                              onTap: () => _openDetails(device),
+                              child: VehicleInfoCard(
+                                device: device,
+                                commandState: controller.vehicle.commandStates[device.id],
+                                isTracingRoute: controller.isTracingRoute.value,
+                                hasRoute: controller.routeToDevice.value != null,
+                                onTraceRoute: () => _traceRoute(device),
+                                onClearRoute: controller.clearRoute,
+                              ),
+                            ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, animation) {
-                    final slide = Tween(begin: const Offset(0, 1), end: Offset.zero).animate(animation);
-
-                    return SlideTransition(
-                      position: slide,
-                      child: FadeTransition(opacity: animation, child: child),
-                    );
-                  },
-                  child: device == null
-                      ? const SizedBox()
-                      : GestureDetector(
-                          key: ValueKey(device.id),
-                          onTap: () => _openDetails(device),
-                          child: _VehicleInfoCard(
-                            device: device,
-                            isTracingRoute: controller.isTracingRoute.value,
-                            hasRoute: controller.routeToDevice.value != null,
-                            onTraceRoute: () => _traceRoute(device),
-                            onClearRoute: controller.clearRoute,
-                          ),
-                        ),
-                ),
-              ],
+              ),
             );
           }),
         ),
@@ -324,17 +412,17 @@ class _MapWidgetState extends State<MapWidget> {
   }
 
   void _centerMap() {
-    if (controller.devices.isEmpty) return;
+    if (!_mapReady || _visibleDevices.isEmpty) return;
 
-    final d = controller.devices.first;
+    final d = _visibleDevices.firstWhereOrNull((item) => item.id == _selectedDeviceId) ?? _visibleDevices.first;
 
     mapController.move(LatLng(d.latitude, d.longitude), 17);
   }
 
   /// Vai selecionando os veículos um por um (ordem da lista, com wrap-around).
   void _selectNextDevice() {
-    final list = controller.devices;
-    if (list.isEmpty) return;
+    final list = _visibleDevices.where((d) => (d.latitude != 0 || d.longitude != 0)).toList();
+    if (!_mapReady || list.isEmpty) return;
 
     final currentIndex = list.indexWhere((d) => d.id == _selectedDeviceId);
     final next = list[(currentIndex + 1) % list.length];
@@ -348,7 +436,7 @@ class _MapWidgetState extends State<MapWidget> {
     final vehicle = controller.vehicle.list.firstWhereOrNull((d) => d.id == device.id);
     if (vehicle == null) return;
 
-    Get.toNamed(Routes.VEHICLE_DETAILS, arguments: vehicle);
+    Get.toNamed(Routes.vehicleDetails, arguments: vehicle);
   }
 
   Future<void> _traceRoute(DevicePosition device) async {
@@ -356,11 +444,12 @@ class _MapWidgetState extends State<MapWidget> {
 
     final error = controller.routeError.value;
     if (error != null) {
-      Get.snackbar('Rota', error);
+      Get.snackbar(AppCopy.current.getDirections, error);
     }
   }
 
   void _toggleLock(DevicePosition device) {
+    if (controller.vehicle.commandStates[device.id]?.pending == true) return;
     final blocked = device.blocked;
 
     if (blocked == null) {
@@ -376,10 +465,10 @@ class _MapWidgetState extends State<MapWidget> {
       context: context,
       isDanger: !blocked,
       icon: blocked ? Icons.lock_open : Icons.lock,
-      title: blocked ? 'Desbloquear veículo' : 'Bloquear veículo',
-      description: blocked ? 'Deseja liberar o veículo?' : 'Deseja BLOQUEAR o veículo? Isso pode desligá-lo remotamente.',
-      successTextButton: blocked ? 'Desbloquear' : 'Bloquear',
-      secondyTextButton: 'Cancelar',
+      title: blocked ? AppCopy.current.unblockVehicle : AppCopy.current.blockVehicle,
+      description: blocked ? AppCopy.current.doYouWantToUnblockThisVehicle : AppCopy.current.blockThisVehicleThisMayStopItRemotely,
+      successTextButton: blocked ? AppCopy.current.unblock : AppCopy.current.block,
+      secondyTextButton: AppCopy.current.cancel,
       primaryMethod: () => controller.toggleLock(device.id, block: !blocked),
       secondyMethod: () {},
     );
@@ -398,214 +487,5 @@ class _MapWidgetState extends State<MapWidget> {
 
       mapController.fitCamera(CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(50)));
     }
-  }
-}
-
-/// BALÃO DE FILTRO
-class _FilterBadge extends StatelessWidget {
-  final String label;
-  final VoidCallback onClear;
-
-  const _FilterBadge({required this.label, required this.onClear});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(100),
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 12, top: 6, bottom: 6, right: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.person, size: 16, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Voltar à visualização padrão',
-              onPressed: onClear,
-              icon: const Icon(Icons.close, size: 16),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// MARKER
-class _VehicleMarker extends StatelessWidget {
-  final bool isActive;
-  final bool isSelected;
-
-  const _VehicleMarker({required this.isActive, required this.isSelected});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? AppColors.success : AppColors.gray;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      transform: Matrix4.identity()..scale(isSelected ? 1.2 : 1.0),
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white,
-        border: isSelected ? Border.all(color: AppColors.primary, width: 2) : null,
-        boxShadow: [BoxShadow(blurRadius: isSelected ? 16 : 8, color: Colors.black.withOpacity(0.3))],
-      ),
-      child: Icon(Icons.navigation_rounded, color: color, size: 20),
-    );
-  }
-}
-
-/// CARD
-class _VehicleInfoCard extends StatelessWidget {
-  final dynamic device;
-  final bool isTracingRoute;
-  final bool hasRoute;
-  final VoidCallback onTraceRoute;
-  final VoidCallback onClearRoute;
-
-  const _VehicleInfoCard({
-    super.key,
-    required this.device,
-    required this.isTracingRoute,
-    required this.hasRoute,
-    required this.onTraceRoute,
-    required this.onClearRoute,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isOn = device.ignition == true;
-
-    return Material(
-      borderRadius: BorderRadius.circular(20),
-      elevation: 10,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Theme.of(context).cardColor),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: (isOn ? AppColors.success : AppColors.gray).withOpacity(0.15),
-                  child: Icon(Icons.directions_car_rounded, color: isOn ? AppColors.success : AppColors.gray),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(device.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                StatusBadge(
-                  icon: Icons.battery_charging_full,
-                  color: device.charge == null ? null : (device.charge == true ? AppColors.success : AppColors.error),
-                ),
-                const SizedBox(width: 8),
-                StatusBadge(
-                  icon: device.blocked == true ? Icons.lock : Icons.lock_open,
-                  color: device.blocked == null ? null : (device.blocked == true ? AppColors.error : AppColors.success),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  isOn ? 'ON' : 'OFF',
-                  style: TextStyle(color: isOn ? AppColors.success : AppColors.gray, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [_InfoItem(label: 'Distância', value: '${(device.totalDistance / 1000).toStringAsFixed(2)} km')],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _shareLocation,
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Compartilhar'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: isTracingRoute ? null : (hasRoute ? onClearRoute : onTraceRoute),
-                    icon: isTracingRoute
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : Icon(hasRoute ? Icons.close_rounded : Icons.directions_rounded, size: 18),
-                    label: Text(hasRoute ? 'Limpar rota' : 'Traçar rota'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _shareLocation() {
-    final link = 'https://www.google.com/maps?q=${device.latitude},${device.longitude}';
-    SharePlus.instance.share(ShareParams(text: 'Localização de ${device.name}: $link'));
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _InfoItem({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        const SizedBox(height: 4),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-}
-
-/// BOTÃO — circular, no padrão de FAB de apps de mapa modernos (Google
-/// Maps/Uber), com o ícone na cor de destaque da marca.
-class _MapButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _MapButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Material(
-      color: theme.cardColor,
-      shape: const CircleBorder(),
-      elevation: 4,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(width: 44, height: 44, child: Icon(icon, color: AppColors.primary, size: 22)),
-      ),
-    );
   }
 }

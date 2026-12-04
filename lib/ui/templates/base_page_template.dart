@@ -1,3 +1,4 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 class BasePageTemplate extends StatelessWidget {
@@ -15,12 +16,10 @@ class BasePageTemplate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: title != null
-          ? AppBar(title: Text(title!), actions: actions)
-          : null,
+      appBar: title != null ? AppBar(title: Text(title!), actions: actions) : null,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: body,
         ),
       ),

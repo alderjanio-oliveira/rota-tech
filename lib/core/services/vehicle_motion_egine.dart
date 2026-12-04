@@ -49,6 +49,7 @@ class VehicleMotionEngine {
 
   void _startPrediction() {
     _timer?.cancel();
+    if (_state.speed <= 0) return;
 
     final interval = Duration(milliseconds: (1000 / MotionConfig.fps).round());
 

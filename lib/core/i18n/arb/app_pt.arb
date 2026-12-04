@@ -1,0 +1,770 @@
+{
+  "@@locale": "pt",
+  "signIn": "Entrar",
+  "accessYourAccountToContinue": "Acesse sua conta para continuar",
+  "email": "E-mail",
+  "password": "Senha",
+  "rememberMe": "Lembrar de mim",
+  "smartFleetTracking": "Rastreamento inteligente de frotas",
+  "devices": "Dispositivos",
+  "clientsAndBilling": "Clientes / Mensalidades",
+  "settings": "Configurações",
+  "notificationPreferences": "Config. notificações",
+  "administration": "Painel Administrativo",
+  "signOut": "Sair",
+  "mileage": "Kms rodados",
+  "notifications": "Notificações",
+  "gracePeriodMigration": "Tolerância (temporário)",
+  "billingSettings": "Configurações de Cobrança",
+  "companyName": "Nome da empresa",
+  "pixKeyType": "Tipo de chave PIX",
+  "pixKey": "Chave PIX",
+  "pricePerVehicle": "Valor por veículo",
+  "clientTotalThisPriceNumberOfVehicles": "O total do cliente = esse valor × quantidade de veículos dele",
+  "dailyInterestAfterDueDate": "Juros diário após vencimento (%)",
+  "gracePeriodBeforeBlockingDays": "Tolerância antes de bloquear (dias)",
+  "theDueDateStaysTheSameAccessIsBlockedAfterThisGracePeriod": "O vencimento continua igual — o cliente só é bloqueado de verdade esses dias depois.",
+  "welcomeMessage": "Mensagem de apresentação",
+  "textUsedInSendContract": "Texto enviado em \"Enviar contrato\"",
+  "save": "Salvar",
+  "restore": "Restaurar",
+  "cancel": "Cancelar",
+  "confirm": "Confirmar",
+  "attention": "Atenção",
+  "confirmToPerformThisAction": "Ao confirmar, a ação será executada imediatamente.",
+  "error": "Erro",
+  "success": "Sucesso",
+  "saved": "Salvo",
+  "name": "Nome",
+  "phone": "Telefone",
+  "client": "Cliente",
+  "clients": "Clientes",
+  "vehicle": "Veículo",
+  "link": "Vincular",
+  "remove": "Remover",
+  "edit": "Editar",
+  "close": "Fechar",
+  "copy": "Copiar",
+  "loading": "Carregando...",
+  "saving": "Salvando...",
+  "searchDevices": "Buscar dispositivo...",
+  "searchClients": "Buscar cliente...",
+  "loadingDevices": "Carregando dispositivos...",
+  "noDevicesFound": "Nenhum dispositivo encontrado",
+  "noClientsFound": "Nenhum cliente encontrado",
+  "addDevice": "Cadastrar dispositivo",
+  "addClient": "Cadastrar cliente",
+  "nameRequired": "Nome obrigatório",
+  "enterTheClientSName": "Informe o nome do cliente.",
+  "enterADeviceName": "Dê um nome pro dispositivo.",
+  "emailRequired": "E-mail obrigatório",
+  "enterTheClientSEmail": "Informe o e-mail do cliente.",
+  "passwordRequired": "Senha obrigatória",
+  "setAPasswordForTheClient": "Defina uma senha de acesso pro cliente.",
+  "datesRequired": "Datas obrigatórias",
+  "enterTheContractStartAndFirstDueDate": "Informe o início do contrato e o primeiro vencimento.",
+  "dueDateRequired": "Vencimento obrigatório",
+  "enterTheClientSExpirationDate": "Informe a data de expiração do cliente.",
+  "couldNotUpdateTheClient": "Não foi possível atualizar o cliente.",
+  "clientUpdatedSuccessfully": "Cliente atualizado com sucesso.",
+  "couldNotCreateTheClient": "Não foi possível cadastrar o cliente.",
+  "clientCreatedSuccessfully": "Cliente cadastrado com sucesso.",
+  "couldNotLoadClients": "Erro ao carregar clientes",
+  "couldNotLoadDevices": "Erro ao carregar dispositivos",
+  "couldNotLoadClientDevices": "Erro ao carregar dispositivos por usuário",
+  "couldNotSendCommand": "Erro ao enviar comando",
+  "invalidCredentials": "Credenciais inválidas",
+  "settingsSaved": "Configurações salvas",
+  "messageRestored": "Mensagem restaurada",
+  "theDefaultMessageHasBeenRestored": "A mensagem padrão foi restaurada.",
+  "incompleteSettings": "Configuração incompleta",
+  "phoneNumberMissing": "Telefone não encontrado",
+  "enterTheClientSPhoneNumberBeforeSending": "Informe o telefone do cliente antes de enviar a mensagem.",
+  "invalidPhoneNumber": "Telefone inválido",
+  "theClientSPhoneNumberIsInvalid": "O telefone do cliente não possui números válidos.",
+  "couldNotOpenWhatsapp": "Não foi possível abrir o WhatsApp",
+  "couldNotOpenWhatsappAlt": "Não foi possível abrir o WhatsApp.",
+  "linkVehicle": "Vincular veículo",
+  "vehicleLinkedToTheClient": "Veículo vinculado ao cliente.",
+  "couldNotLinkTheVehicle": "Falha ao vincular veículo.",
+  "unlink": "Remover vínculo",
+  "vehicleUnlinked": "Vínculo removido.",
+  "couldNotUnlinkTheVehicle": "Falha ao remover vínculo.",
+  "selectDate": "Selecionar data",
+  "notAvailable": "não informado",
+  "noDueDate": "sem vencimento",
+  "noDueDateAlt": "Sem vencimento",
+  "couldNotGetYourLocation": "Não foi possível obter sua localização.",
+  "couldNotCalculateARouteToTheVehicle": "Não foi possível traçar a rota até o veículo.",
+  "imeiRequired": "IMEI obrigatório",
+  "enterOrScanTheTrackerSImei": "Informe ou escaneie o IMEI do rastreador.",
+  "phoneNumberRequired": "Telefone obrigatório",
+  "enterOrScanTheSimPhoneNumber": "Informe ou escaneie o número do chip.",
+  "couldNotCreateTheDevice": "Não foi possível cadastrar o dispositivo.",
+  "deviceAdded": "Dispositivo cadastrado",
+  "scanCode": "Escanear código",
+  "notNow": "Agora não",
+  "completed": "Concluído",
+  "noDataForTheSelectedPeriod": "Nenhum dado para o período selecionado",
+  "noDataInThisPeriod": "Nenhum dado no período",
+  "couldNotCancelTheReminder": "Não foi possível cancelar o lembrete.",
+  "noActiveMileageReminders": "Nenhum lembrete de quilometragem ativo no momento.",
+  "noNotificationsYet": "Nenhuma notificação registrada.",
+  "resetTripMileage": "Zerar quilometragem",
+  "newTargetInKm": "Nova meta em km",
+  "eG1000": "Ex: 1000",
+  "vehicleNotFound": "Veículo não encontrado",
+  "couldNotFindThisVehicleInTheApp": "Não foi possível localizar o veículo carregado no app.",
+  "odometerUnavailable": "Odômetro indisponível",
+  "vehicleMileageIsRequiredToResetTheTarget": "O veículo ainda não possui total de km para zerar a meta.",
+  "invalidTarget": "Meta inválida",
+  "enterATargetGreaterThanZero": "Informe uma meta maior que zero.",
+  "oilChange": "Troca de óleo",
+  "couldNotResetTripMileage": "Não foi possível zerar a quilometragem.",
+  "tripMileageResetAndNewTargetSet": "Quilometragem zerada e nova meta definida.",
+  "notificationsDisabled": "Notificações desativadas",
+  "notificationsEnabled": "Notificações reativadas",
+  "alertsForThisVehicleAreMutedForYou": "Este veículo não vai mais gerar alertas para este usuário.",
+  "alertsForThisVehicleAreEnabledForYou": "Este veículo voltou a gerar alertas para este usuário.",
+  "thisNotificationHasNoAssociatedVehicle": "A notificação não possui veículo associado.",
+  "clientNotFound": "Cliente não encontrado",
+  "noClientIsLinkedToThisVehicle": "Não encontrei o cliente vinculado a este veículo.",
+  "theClientHasNoPhoneNumber": "O cliente não possui telefone cadastrado.",
+  "yourVehicle": "seu veículo",
+  "totalMileage": "Km total",
+  "distanceTravelled": "Km rodado",
+  "target": "Meta",
+  "remaining": "Restante",
+  "recordedOn": "Registrada em",
+  "resetAndSetTarget": "Zerar e nova meta",
+  "oilChangeMessage": "Mensagem óleo",
+  "enableAlerts": "Reativar alertas",
+  "muteForMe": "Silenciar para mim",
+  "notificationSettings": "Configurações de Notificação",
+  "alertTypes": "Tipos de alerta",
+  "chooseWhichEventsTriggerNotifications": "Escolha quais eventos devem gerar notificações no app.",
+  "powerDisconnected": "Bateria desconectada",
+  "notifyWhenTheTrackerLosesVehiclePower": "Avisa quando o rastreador perder alimentação da bateria do veículo.",
+  "mileageTarget": "Meta de quilometragem",
+  "notifyWhenAVehicleReachesItsTripATarget": "Avisa quando um veículo atingir a meta configurada na Trip A.",
+  "theVehicleBadgeAndDetailNoticeRemainVisibleWhenTheTargetIsReachedEvenWithNotificationsDisa": "O sino no veículo e o aviso nos detalhes aparecem sempre que a meta for batida, mesmo com as notificações desligadas.",
+  "enableToReceiveTheAlertsBelow": "Ative para receber os alertas abaixo.",
+  "linkedVehicles": "Veículos vinculados",
+  "noVehiclesLinkedToThisClient": "Nenhum veículo vinculado a este cliente.",
+  "addVehicle": "Adicionar veículo",
+  "searchByNameOrId": "Buscar por nome ou ID",
+  "searchForAnAvailableVehicle": "Digite para localizar um veículo disponível.",
+  "noVehiclesMatchYourSearch": "Nenhum veículo encontrado para essa busca.",
+  "noLinkedVehicles": "Nenhum veículo vinculado",
+  "linkAVehicleToThisClientToViewItOnTheMap": "Vincule ao menos um veículo a este cliente antes de ver no mapa.",
+  "editClient": "Editar cliente",
+  "newPassword": "Nova senha",
+  "leaveBlankToKeepTheCurrentPassword": "Deixe em branco para manter a atual",
+  "expirationDate": "Data de expiração",
+  "saveChanges": "Salvar alterações",
+  "dueToday": "Vence hoje",
+  "actions": "Ações",
+  "viewOnMap": "Ver no mapa",
+  "viewOnMapAlt": "ver no mapa",
+  "sendContract": "Enviar contrato",
+  "sendPaymentReminder": "Enviar cobrança",
+  "contractUpToDate": "Contrato em dias",
+  "confirmRenewal": "Deseja renovar o contrato de {client}?",
+  "accessPassword": "Senha de acesso",
+  "clientSince": "Cliente desde",
+  "firstDueDate": "Primeiro vencimento",
+  "calculatedAsOneMonthAfterClientSinceAdjustIfNeeded": "Calculado como \"cliente desde\" + 1 mês — pode ajustar se precisar.",
+  "viewVehicleDetails": "Deseja ver os detalhes do veículo?",
+  "doYouWantToUnblockThisVehicle": "Deseja liberar o veículo?",
+  "blockThisVehicleThisMayStopItRemotely": "Deseja BLOQUEAR o veículo? Isso pode desligá-lo remotamente.",
+  "blockVehicle": "Bloquear veículo",
+  "unblockVehicle": "Desbloquear veículo",
+  "block": "Bloquear",
+  "unblock": "Desbloquear",
+  "trackerImei": "IMEI do rastreador",
+  "simPhoneNumber": "Número do chip",
+  "afterAddingTheDeviceOpenItsDetailsToConfigureTheTrackerBySms": "Depois de cadastrar você vai pra tela de detalhes do veículo, de onde dá pra enviar os comandos de configuração por SMS.",
+  "report": "Relatório",
+  "completedMileageTargets": "Histórico de quilometragem zerada",
+  "mileageHistory": "Últimas quilometragens",
+  "chooseAPeriodToRetrieveMileageFromTheServer": "Consultado direto no servidor — não existe um histórico salvo localmente. Use o filtro para escolher o período.",
+  "ignitionOn": "Ligado agora",
+  "on": "Ligado",
+  "off": "Desligado",
+  "thisVehicleReachedItsTripAMileageTargetSetANewTargetToClearThisNotice": "Este veículo já atingiu a meta de quilometragem da Trip A. Registre uma nova meta para limpar este aviso.",
+  "linkedTo": "Vinculado a",
+  "noLinkedClient": "Nenhum cliente vinculado",
+  "noTarget": "Sem meta",
+  "total": "Total",
+  "newMileageTarget": "Nova meta de km",
+  "nameTheReminderAndEnterATargetInKm": "Dê um nome ao lembrete e informe a meta em km",
+  "theCurrentReminderWillCloseAndANewOneWillStartNow": "O lembrete atual será encerrado e um novo será criado a partir de agora",
+  "enterAReminderName": "Dê um nome ao lembrete.",
+  "couldNotSaveTheReminder": "Não foi possível salvar o lembrete.",
+  "targetSaved": "Meta salva",
+  "mileageTargetSaved": "A meta de quilometragem foi registrada.",
+  "targetKm": "Meta (km)",
+  "cancelled": "Cancelado",
+  "trackerSetupBySms": "Comandos de configuração (SMS)",
+  "noSimPhoneNumberRegistered": "Dispositivo sem número de chip cadastrado",
+  "required": "Obrigatório",
+  "sendBySms": "Enviar por SMS",
+  "clearMapFilter": "Voltar à visualização padrão",
+  "distance": "Distância",
+  "share": "Compartilhar",
+  "clearRoute": "Limpar rota",
+  "getDirections": "Traçar rota",
+  "cancelReminder": "Cancelar lembrete",
+  "unknownLockState": "Estado do motor indefinido",
+  "whatWouldYouLikeToDo": "O que você deseja fazer?",
+  "unblockVehicleAlt": "Ligar motor",
+  "blockVehicleAlt": "Desligar motor",
+  "startDate": "Data início",
+  "endDate": "Data fim",
+  "totalDistance": "Quilometragem Total",
+  "date": "Data",
+  "notificationPreferencesUpdated": "Preferências de notificação atualizadas.",
+  "thisDeviceHasNoSimPhoneNumber": "Este dispositivo não tem número de chip cadastrado.",
+  "couldNotOpenTheMessagingApp": "Não foi possível abrir o app de mensagens.",
+  "commandCopiedToClipboard": "Comando copiado pra área de transferência.",
+  "vehicleOdometerIsNotAvailableYet": "Odômetro do veículo ainda indisponível.",
+  "mileageTargetReached": "Meta de km atingida",
+  "mileageAlert": "Alerta de quilometragem",
+  "ignitionOnAlt": "Ignição ligada",
+  "ignitionOff": "Ignição desligada",
+  "powerRestored": "Bateria reconectada",
+  "powerDisconnectedAlt": "⚠️ Bateria desconectada",
+  "power": "Bateria",
+  "vehicleSummary": "Resumo de veículos",
+  "vehicleEvents": "Eventos do Veículo",
+  "setUpBillingBeforeSendingMessages": "Configure os dados de cobrança antes de enviar mensagens.",
+  "enterTheCompanyNameInBillingSettings": "Informe o nome da empresa nas configurações de cobrança.",
+  "enterThePixKeyInBillingSettings": "Informe a chave PIX nas configurações de cobrança.",
+  "setAPricePerVehicleGreaterThanZeroInBillingSettings": "Informe um valor por veículo maior que zero nas configurações de cobrança.",
+  "enterAValidDailyInterestRateInBillingSettings": "Informe um juros diário válido nas configurações de cobrança.",
+  "randomKey": "Chave Aleatória",
+  "aDeviceWithThisImeiAlreadyExists": "Já existe um dispositivo cadastrado com esse IMEI.",
+  "mileageReport": "Relatório de Quilometragem",
+  "server": "Servidor",
+  "timeZone": "Fuso horário",
+  "updateInterval": "Intervalo de atualização",
+  "restart": "Reiniciar",
+  "configureTheSimInternetConnectionCheckWithYourCarrierWhenChangingSim": "Configura o acesso à internet do chip. Confira com a operadora se mudar de SIM.",
+  "username": "Usuário",
+  "connectTheTrackerToOurServer": "Aponta o rastreador pro nosso servidor.",
+  "serverIp": "IP do servidor",
+  "port": "Porta",
+  "setTheTrackerTimeZoneBrasiliaUtc3": "Ajusta o fuso do rastreador (Brasília = UTC-3).",
+  "hours": "Horas",
+  "minutes": "Minutos",
+  "positionReportingIntervalWithIgnitionOnOffSeconds": "Frequência de envio de posição com ignição ligada/desligada (segundos).",
+  "ignitionOnS": "Ignição ligada (s)",
+  "ignitionOffS": "Ignição desligada (s)",
+  "remotelyBlockTheVehicle": "Corta a ignição remotamente.",
+  "unblockTheVehicle": "Libera a ignição.",
+  "restartTheTrackerSGsmGpsModule": "Reinicia o módulo GSM/GPS do rastreador.",
+  "requestTheTrackerSCurrentStatus": "Pede o status atual do equipamento.",
+  "online": "Online",
+  "offline": "Offline",
+  "unknownState": "Estado desconhecido",
+  "moving": "Em movimento",
+  "stopped": "Parado",
+  "unknownMovement": "Movimento desconhecido",
+  "unknownIgnition": "Ignição desconhecida",
+  "lastKnownIgnition": "Última ignição conhecida",
+  "powerConnected": "Alimentação presente",
+  "powerRemoved": "Alimentação removida",
+  "unknownPower": "Alimentação desconhecida",
+  "reportedBlocked": "Bloqueio reportado",
+  "reportedUnblocked": "Desbloqueio reportado",
+  "unknownBlockState": "Bloqueio desconhecido",
+  "commandSentAwaitingTelemetry": "Comando enviado; aguardando telemetria",
+  "commandNotConfirmed": "Comando não confirmado",
+  "sendingCommand": "Comando em envio",
+  "statusLegend": "Legenda dos estados",
+  "colourIconAndTextRepresentTheStateReportedByTheTracker": "Cor, ícone e texto representam o estado informado pelo rastreador.",
+  "healthyConfirmed": "Saudável / confirmado",
+  "attentionPending": "Atenção / pendente",
+  "failureCritical": "Falha / crítico",
+  "informationSelection": "Informação / seleção",
+  "unknownInactive": "Desconhecido / inativo",
+  "language": "Idioma",
+  "appearance": "Aparência",
+  "system": "Sistema",
+  "light": "Claro",
+  "dark": "Escuro",
+  "preferences": "Preferências",
+  "tryAgain": "Tentar novamente",
+  "clearOrChangeYourSearchToSeeOtherVehicles": "Limpe ou altere a busca para ver outros veículos.",
+  "couldNotLoadData": "Não foi possível carregar os dados.",
+  "refresh": "Atualizar",
+  "showMap": "Mostrar mapa",
+  "showList": "Mostrar lista",
+  "nextVehicle": "Próximo veículo",
+  "centerMap": "Centralizar mapa",
+  "followVehicle": "Acompanhar veículo",
+  "vehicleDetails": "Detalhes do veículo",
+  "overview": "Resumo",
+  "history": "Histórico",
+  "targets": "Metas",
+  "commands": "Comandos",
+  "noPositionAvailable": "Sem posição disponível",
+  "waitingForTrackerLocationData": "Aguardando dados de localização do rastreador.",
+  "validGps": "GPS válido no último registro",
+  "noValidGpsFix": "GPS sem fix válido",
+  "unknownGps": "GPS desconhecido",
+  "lastCommunication": "Última comunicação",
+  "lastGpsPosition": "Última posição GPS",
+  "noTimestampAvailable": "Sem data informada",
+  "notConfirmedAsCurrent": "Não confirmado como atual",
+  "theAppConnectionWasInterruptedVehicleStatesAreTheLastReceived": "A conexão do app foi interrompida. Os estados dos veículos são os últimos recebidos.",
+  "visualComponents": "Componentes visuais",
+  "checkYourEntriesAndTryAgain": "Verifique os dados informados e tente novamente.",
+  "couldNotCompleteTheOperation": "Não foi possível concluir a operação.",
+  "lastKnownValue": "Último valor conhecido: {value}",
+  "@lastKnownValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedAt": "Atualizado em {date}",
+  "@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysOverdue": "{count, plural, =1{1 dia em atraso} other{{count} dias em atraso}}",
+  "@daysOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysRemaining": "{count, plural, =1{1 dia restante} other{{count} dias restantes}}",
+  "@daysRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vehicleCount": "{count, plural, =0{Nenhum veículo} =1{1 veículo} other{{count} veículos}}",
+  "@vehicleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmLink": "Deseja vincular {vehicle} ao cliente {client}?",
+  "@confirmLink": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmUnlink": "Deseja remover {vehicle} deste cliente?",
+  "@confirmUnlink": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "@confirmRenewal": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceAddedHint": "Encontre “{name}” na lista para configurar por SMS.",
+  "@deviceAddedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Vencimento: {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mapTitle": "Mapa · {name}",
+  "@mapTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceStatusLine": "ID {id} · {status}",
+  "@deviceStatusLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "smsPhone": "Enviados para o chip {phone}",
+  "@smsPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLocation": "Localização de {name}: {link}",
+  "@shareLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "powerDisconnectedBody": "O veículo {name} perdeu a alimentação externa.",
+  "@powerDisconnectedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageReachedBody": "O veículo {name} atingiu {distance} km.",
+  "@mileageReachedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleLabel": "Veículo: {name}",
+  "@vehicleLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "graceApplied": "Tolerância aplicada a {count} cliente(s).",
+  "@graceApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graceFailed": "Não foi possível aplicar a tolerância para {name}.",
+  "@graceFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appliedOn": "Aplicado em {date}",
+  "@appliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "applyPending": "Aplicar a todos pendentes ({count})",
+  "@applyPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graceMigrationHint": "Adiciona {days} dias de tolerância antes de bloquear o acesso. O vencimento da cobrança permanece igual.",
+  "@graceMigrationHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "openBillingSettings": "{message}\n\nDeseja abrir as configurações de cobrança?",
+  "@openBillingSettings": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "willNotify": "Você será notificado em {distance} km.",
+  "@willNotify": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Cadastrar",
+  "all": "Todos",
+  "active": "Ativos",
+  "overdue": "Vencidos",
+  "clear": "Limpar",
+  "apply": "Aplicar",
+  "pending": "Pendente",
+  "scan": "Escanear",
+  "reset": "Zerar",
+  "copied": "Copiado",
+  "today": "Hoje",
+  "message": "Mensagem",
+  "remainingLabel": "Faltam",
+  "renew": "Renovar",
+  "status": "Status",
+  "confirmClear": "Limpar todas as notificações?",
+  "errorLogin": "Não foi possível entrar. Confira os dados e tente novamente.",
+  "notificationHistoryHint": "Notificações anteriores mantêm o texto registrado no momento do evento.",
+  "billingReminder": "Olá, Sr(a). {name} 👋\n\nEste é um lembrete da mensalidade referente ao serviço da {company}.\n\n📅 Vencimento: *{date}*\n💰 Valor até o vencimento: *{total}*\n{devices}\n\nEssa condição é válida até a data de vencimento. Não deixe para a última hora! 😉\n\n💳 PIX ({pixType}):\n{pix}\n\nCaso o pagamento já tenha sido realizado, por favor desconsidere esta mensagem.\n\nAgradecemos a confiança 🙏",
+  "@billingReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDueToday": "Olá, Sr(a). {name} 👋\n\nSua mensalidade referente ao serviço da {company} vence hoje.\n\n📅 Vencimento: *{date}*\n💰 Valor válido até o final de hoje: *{total}*\n{devices}\n\n💳 PIX ({pixType}):\n{pix}\n\nFicamos no aguardo. Caso já tenha realizado o pagamento, por favor desconsidere esta mensagem.\n\nAgradecemos a compreensão e a confiança 🙏",
+  "@billingDueToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOverdue": "Olá, Sr(a). {name} 👋\n\nSua mensalidade referente ao serviço da {company} encontra-se em atraso. Pedimos que regularize assim que possível.\n\n📅 Vencimento: *{date}*\nDias em atraso: {days}\n\nValor base: {total}\n{devices}\nApós o vencimento, há acréscimo de {interest} ao dia.\n\n💰 Valor atualizado para pagamento hoje: *{updated}*\n\n💳 PIX ({pixType}):\n{pix}\n\nCaso o pagamento já tenha sido realizado, por favor desconsidere esta mensagem.\n\nAgradecemos a compreensão e seguimos à disposição 🙏",
+  "@billingOverdue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      },
+      "updated": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "contractRenewed": "Olá, Sr(a). {name} 👋\n\nParabéns! 🎉 Seu contrato foi renovado com sucesso.\n\nAgradecemos a confiança depositada em nossos serviços. Estamos à disposição para o que precisar.\n\nAtenciosamente,\nEquipe {company}",
+  "@contractRenewed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "contractCurrent": "Olá, Sr(a). {name} 👋\n\nSeu contrato está em dia. Obrigado por continuar contando com nossos serviços!\n\n📅 Próximo vencimento: *{date}*\n\nAgradecemos a confiança e seguimos à disposição 🙏",
+  "@contractCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "financialTerms": "{message}\n\n📋 *Condições financeiras*\n\n• Quantidade de veículos: {count}\n• Valor por veículo: {price}\n• Valor acordado: *{total}*\n• Válido até o vencimento: *{date}*\n• Juros diário após o vencimento: {interest}",
+  "@financialTerms": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "oilReminder": "Olá, Sr(a). {name} 👋\n\nPassando para lembrar do cuidado com o seu veículo.\n\n🚗 Veículo: {vehicle}\n📍 Distância desde a última marcação: {distance} km\n\nSe estiver no seu planejamento de manutenção, pode ser um bom momento para verificar ou trocar o óleo.\n\nSem correria: é um lembrete para ajudar na sua rotina. Qualquer dúvida, estamos à disposição 🙏",
+  "@oilReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultWelcome": "Prezado cliente, obrigado por usar nossos serviços.\n\nVocê conta com rastreamento 24h, notificações e controle de quilometragem. Atendimento sem contrato de fidelidade.\n\nO valor acordado é válido até o vencimento. Após essa data, incidem os juros diários informados no atendimento. Em caso de atraso por {days} dias corridos, o acesso poderá ser bloqueado automaticamente.\n\nVocê pode cancelar a qualquer momento, sem ônus. Agende a retirada do rastreador antes desse prazo em caso de cancelamento. Estamos à disposição.",
+  "@defaultWelcome": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "clientLinksSessionExpired": "Sessão expirada ao consultar os veículos. Entre novamente.",
+  "clientLinksForbidden": "Sua conta não tem permissão para consultar os veículos destes clientes.",
+  "clientLinksTimeout": "O servidor demorou para responder à consulta dos veículos. Tente novamente.",
+  "clientLinksInvalidResponse": "O servidor retornou dados de veículos em um formato inesperado.",
+  "unknownLockCommandHint": "O rastreador ainda não informou o estado do bloqueio. Escolha o comando que deseja enviar. O estado será atualizado quando houver confirmação pela telemetria.",
+  "commandSessionExpired": "Sua sessão expirou. Entre novamente para enviar comandos.",
+  "commandForbidden": "Sua conta não tem permissão para enviar este comando.",
+  "commandConflict": "O servidor informou outro comando pendente ou com resultado incerto. Verifique o histórico antes de reenviar.",
+  "commandTimeout": "O envio não foi confirmado dentro do prazo. Confira o estado antes de tentar novamente.",
+  "commandNetwork": "Não foi possível confirmar o envio por falha de conexão.",
+  "commandRejected": "O servidor recusou o envio do comando.",
+  "editVehicle": "Editar veículo",
+  "couldNotUpdateVehicle": "Não foi possível atualizar o veículo.",
+  "vehicleUpdated": "Veículo atualizado com sucesso.",
+  "sendTargetWhatsapp": "Enviar meta pelo WhatsApp",
+  "noActiveTarget": "Este veículo não possui uma meta ativa.",
+  "mileageTargetProgress": "Olá, {client} 👋\n\n📊 *Acompanhamento da meta de quilometragem*\n\n🚗 Veículo: {vehicle}\n🔧 Lembrete: {reminder}\n\n• Percorrido desde o início da meta: *{traveled} km*\n• Meta configurada: *{target} km*\n• Restam para atingir a meta: *{remaining} km*\n• Quilometragem total do veículo: {total} km\n\nEstamos acompanhando para ajudar no planejamento da manutenção. Conte conosco! 🙏",
+  "@mileageTargetProgress": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "String"
+      },
+      "traveled": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageTargetAlert": "Olá, {client} 👋\n\n🚨 *Meta de quilometragem atingida*\n\n🚗 Veículo: {vehicle}\n🔧 Lembrete: {reminder}\n\n• Percorrido desde o início da meta: *{traveled} km*\n• Meta configurada: *{target} km*\n• Quilometragem além da meta: *{exceeded} km*\n• Quilometragem total do veículo: {total} km\n\n⚠️ *A meta configurada já foi alcançada.* Confira a manutenção prevista para este lembrete e programe o atendimento.\n\nEstamos à disposição para ajudar 🙏",
+  "@mileageTargetAlert": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "String"
+      },
+      "traveled": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "exceeded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "openOwnWhatsapp": "Abrir no meu WhatsApp",
+  "confirmWhatsappWithoutRecipient": "Não há cliente ou telefone válido vinculado a este veículo. Deseja abrir a mensagem no seu WhatsApp para escolher a conversa?",
+  "genericWhatsappGreeting": "Olá 👋"
+}

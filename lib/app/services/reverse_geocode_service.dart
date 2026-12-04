@@ -7,18 +7,15 @@ class ReverseGeocodeService {
       "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lon&format=json",
     );
 
-    final response = await http.get(
-      url,
-      headers: {
-        'User-Agent': 'MyFlutterApp/1.0', // obrigatório para Nominatim
-      },
-    );
-
-    if (response.statusCode != 200) return null;
-
-    final data = json.decode(response.body);
-
-    return simplifyAddress(data["display_name"]);
+    try {
+      final response = await http.get(url, headers: {'User-Agent': 'RotaTec/1.0'}).timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) return null;
+      final data = json.decode(response.body);
+      final name = data is Map ? data['display_name'] : null;
+      return name is String ? simplifyAddress(name) : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   String simplifyAddress(String fullAddress) {

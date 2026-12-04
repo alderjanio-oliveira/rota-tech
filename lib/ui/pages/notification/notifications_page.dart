@@ -1,15 +1,18 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/ui/controllers/vehicles/vehicles_detail_controller.dart';
+import 'package:app_tracking/ui/pages/vehicle/widgets/reminder_form_sheet.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/app/models/client_model.dart';
 import 'package:app_tracking/app/services/traccar_service.dart';
 import 'package:app_tracking/core/ui/drawer/scaffold/app_scaffold.dart';
 import 'package:app_tracking/core/services/user_session_service.dart';
 import 'package:app_tracking/data/device_model.dart';
-import 'package:app_tracking/data/distance_reminder_model.dart';
 import 'package:app_tracking/data/notification_state.dart';
 import 'package:app_tracking/data/vehicle_state.dart';
 import 'package:app_tracking/ui/model/app_notification_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:app_tracking/ui/components/whatsapp_composer.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -19,6 +22,7 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
+  bool _openingReminder = false;
   @override
   void initState() {
     super.initState();
@@ -34,21 +38,42 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final state = Get.find<NotificationState>();
     return AppScaffold(
       appBar: AppBar(
-        title: const Text('Notificações'),
+        title: Text(AppCopy.current.notifications),
         actions: [
-          IconButton(tooltip: 'Limpar', onPressed: () => state.clearNotifications(), icon: const Icon(Icons.delete_outline)),
-          IconButton(tooltip: 'Atualizar', onPressed: () => state.loadNotifications(), icon: const Icon(Icons.refresh)),
+          IconButton(
+            tooltip: AppCopy.current.clear,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(AppCopy.current.confirmClear),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(context), child: Text(AppCopy.current.cancel)),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      state.clearNotifications();
+                    },
+                    child: Text(AppCopy.current.clear),
+                  ),
+                ],
+              ),
+            ),
+            icon: Icon(Icons.delete_outline),
+          ),
+          IconButton(tooltip: AppCopy.current.refresh, onPressed: () => state.loadNotifications(), icon: Icon(Icons.refresh)),
         ],
       ),
       body: Obx(() {
         if (state.notifications.isEmpty) {
-          return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Nenhuma notificação registrada.')));
+          return Center(
+            child: Padding(padding: EdgeInsets.all(AppSpacing.xl), child: Text(AppCopy.current.noNotificationsYet)),
+          );
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.lg),
           itemCount: state.notifications.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          separatorBuilder: (_, __) => SizedBox(height: 10),
           itemBuilder: (_, index) {
             final notification = state.notifications[index];
             return _NotificationCard(
@@ -64,79 +89,47 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  void _confirmResetTrip(BuildContext context, AppNotificationModel notification, NotificationState state) {
-    final targetController = TextEditingController(text: (notification.targetKm ?? 1000).toStringAsFixed(0));
-
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Zerar quilometragem'),
-        content: TextField(
-          controller: targetController,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Nova meta em km', hintText: 'Ex: 1000'),
-        ),
-        actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancelar')),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              await _resetTrip(notification, state, targetController.text);
-            },
-            child: const Text('Confirmar'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _resetTrip(AppNotificationModel notification, NotificationState state, String targetText) async {
-    var device = _findDevice(notification.deviceId);
-    if (device == null) {
-      await Get.find<VehicleState>().load();
-      device = _findDevice(notification.deviceId);
+  Future<void> _confirmResetTrip(BuildContext context, AppNotificationModel notification, NotificationState state) async {
+    if (_openingReminder) return;
+    _openingReminder = true;
+    VehicleDetailsController? details;
+    try {
+      var device = _findDevice(notification.deviceId);
+      if (device == null) {
+        await Get.find<VehicleState>().load();
+        device = _findDevice(notification.deviceId);
+      }
+      if (device == null) {
+        Get.snackbar(AppCopy.current.vehicleNotFound, AppCopy.current.couldNotFindThisVehicleInTheApp);
+        return;
+      }
+      details = VehicleDetailsController(
+        traccarService: Get.find<TraccarService>(),
+        device: device,
+        vehicleState: Get.find<VehicleState>(),
+      );
+      await details.reloadReminders();
+      if (!context.mounted) return;
+      if (details.reminderError.value != null) {
+        Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotLoadData);
+        return;
+      }
+      final saved = await showModalBottomSheet<bool>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (_) => ReminderFormSheet(controller: details!),
+      );
+      if (saved == true) {
+        await state.removeActiveTripAlert(device.id);
+        await state.removeNotification(notification.id);
+      }
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotSaveTheReminder);
+    } finally {
+      details?.onClose();
+      _openingReminder = false;
     }
-    if (device == null) {
-      Get.snackbar('Veículo não encontrado', 'Não foi possível localizar o veículo carregado no app.');
-      return;
-    }
-
-    final totalDistance = device.attributes.totalDistance;
-    if (totalDistance == null) {
-      Get.snackbar('Odômetro indisponível', 'O veículo ainda não possui total de km para zerar a meta.');
-      return;
-    }
-
-    final target = double.tryParse(targetText.replaceAll(',', '.'));
-    if (target == null || target <= 0) {
-      Get.snackbar('Meta inválida', 'Informe uma meta maior que zero.');
-      return;
-    }
-
-    final traccarService = Get.find<TraccarService>();
-
-    // Fecha o(s) lembrete(s) pendente(s) antes de abrir um novo.
-    final reminders = await traccarService.getDistanceReminders(device.id);
-    final pending = reminders.map(DistanceReminder.fromJson).where((r) => r.isPending).toList();
-    for (final reminder in pending) {
-      await traccarService.confirmDistanceReminder(reminder.id);
-    }
-
-    final created = await traccarService.createDistanceReminder(
-      deviceId: device.id,
-      name: pending.firstOrNull?.name ?? 'Troca de óleo',
-      thresholdDistance: target * 1000,
-      startValue: totalDistance,
-    );
-
-    if (created == null) {
-      Get.snackbar('Erro', 'Não foi possível zerar a quilometragem.');
-      return;
-    }
-
-    await state.removeActiveTripAlert(device.id);
-    await state.removeNotification(notification.id);
-    await Get.find<VehicleState>().load();
-    Get.snackbar('Sucesso', 'Quilometragem zerada e nova meta definida.');
   }
 
   Future<void> _toggleMute(AppNotificationModel notification, NotificationState state) async {
@@ -146,66 +139,38 @@ class _NotificationsPageState extends State<NotificationsPage> {
     await state.toggleMutedDevice(deviceId);
     final muted = state.isDeviceMuted(deviceId);
     Get.snackbar(
-      muted ? 'Notificações desativadas' : 'Notificações reativadas',
-      muted ? 'Este veículo não vai mais gerar alertas para este usuário.' : 'Este veículo voltou a gerar alertas para este usuário.',
+      muted ? AppCopy.current.notificationsDisabled : AppCopy.current.notificationsEnabled,
+      muted ? AppCopy.current.alertsForThisVehicleAreMutedForYou : AppCopy.current.alertsForThisVehicleAreEnabledForYou,
     );
   }
 
   Future<void> _sendOilMessage(AppNotificationModel notification) async {
     final deviceId = notification.deviceId;
     if (deviceId == null) {
-      Get.snackbar('Veículo não encontrado', 'A notificação não possui veículo associado.');
+      Get.snackbar(AppCopy.current.vehicleNotFound, AppCopy.current.thisNotificationHasNoAssociatedVehicle);
       return;
     }
 
     final traccarService = Get.find<TraccarService>();
     final users = await traccarService.getUsersByDevice(deviceId);
     final owner = users.firstWhereOrNull((u) => u['administrator'] != true);
-    if (owner == null) {
-      Get.snackbar('Cliente não encontrado', 'Não encontrei o cliente vinculado a este veículo.');
-      return;
-    }
 
-    final ownerAttributes = owner['attributes'] ?? {};
-    final client = ClientModel.fromMap({
-      'id': owner['id'],
-      'name': owner['name'],
-      'email': owner['email'],
-      'phone': owner['phone'],
-      'contractStart': ownerAttributes['contractStart'],
-      'expiresAt': ownerAttributes['expiresAt'] ?? owner['expirationTime'],
-      'notified': ownerAttributes['notified'] ?? false,
-    });
-    final phone = client.phone?.replaceAll(RegExp(r'\D'), '') ?? '';
-    if (phone.isEmpty) {
-      Get.snackbar('Telefone não encontrado', 'O cliente não possui telefone cadastrado.');
-      return;
-    }
-
-    final message = _buildOilMessage(client, notification);
-    final uri = Uri.parse('https://wa.me/55$phone?text=${Uri.encodeComponent(message)}');
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      Get.snackbar('Erro', 'Não foi possível abrir o WhatsApp.');
-    }
-  }
-
-  String _buildOilMessage(ClientModel client, AppNotificationModel notification) {
-    final km = notification.tripKm?.toStringAsFixed(0) ?? '1000';
-    final vehicle = notification.deviceName ?? 'seu veículo';
-
-    return '''
-Olá, Sr(a). ${client.name}! Tudo bem?
-
-Passando só para avisar com tranquilidade:
-
-- O veículo $vehicle já rodou cerca de $km km desde a última marcação.
-- Essa meta geralmente usamos como referência para troca de óleo, perto de 1000 km.
-- Se estiver no seu planejamento de manutenção, pode ser um bom momento para verificar ou trocar o óleo.
-
-Sem correria, é só um lembrete para ajudar no cuidado com o veículo.
-
-Qualquer dúvida, estamos à disposição.
-''';
+    final ownerAttributes = owner?['attributes'] ?? {};
+    final client = owner == null
+        ? null
+        : ClientModel.fromMap({
+            'id': owner['id'],
+            'name': owner['name'],
+            'email': owner['email'],
+            'phone': owner['phone'],
+            'contractStart': ownerAttributes['contractStart'],
+            'expiresAt': ownerAttributes['expiresAt'] ?? owner['expirationTime'],
+            'notified': ownerAttributes['notified'] ?? false,
+          });
+    final km = notification.tripKm == null ? AppCopy.current.notAvailable : AppCopy.number(notification.tripKm!, 0);
+    final message = AppCopy.current.oilReminder(client?.name ?? '', notification.deviceName ?? AppCopy.current.yourVehicle, km);
+    final text = client == null ? message.replaceFirst(RegExp(r'^.*?\n'), '${AppCopy.current.genericWhatsappGreeting}\n') : message;
+    await composeWhatsAppMessage(phone: client?.phone, message: text);
   }
 
   DeviceModel? _findDevice(int? deviceId) {
@@ -240,39 +205,43 @@ class _NotificationCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: ExpansionTile(
         leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.12),
+          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
           child: Icon(_icon, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(notification.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(_localizedTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(_subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          _DetailRow(label: 'Mensagem', value: notification.body),
-          if (notification.deviceName != null) _DetailRow(label: 'Veículo', value: notification.deviceName!),
-          if (notification.totalKm != null) _DetailRow(label: 'Km total', value: '${notification.totalKm!.toStringAsFixed(2)} km'),
-          if (notification.tripKm != null) _DetailRow(label: 'Km rodado', value: '${notification.tripKm!.toStringAsFixed(2)} km'),
-          if (notification.targetKm != null) _DetailRow(label: 'Meta', value: '${notification.targetKm!.toStringAsFixed(2)} km'),
-          if (notification.remainingKm != null) _DetailRow(label: 'Faltam', value: '${notification.remainingKm!.toStringAsFixed(2)} km'),
-          _DetailRow(label: 'Registrada em', value: _formatDate(notification.createdAt)),
+          _DetailRow(label: AppCopy.current.message, value: _localizedBody),
+          if (notification.deviceName != null) _DetailRow(label: AppCopy.current.vehicle, value: notification.deviceName!),
+          if (notification.totalKm != null)
+            _DetailRow(label: AppCopy.current.totalMileage, value: '${AppCopy.number(notification.totalKm!, 2)} km'),
+          if (notification.tripKm != null)
+            _DetailRow(label: AppCopy.current.distanceTravelled, value: '${AppCopy.number(notification.tripKm!, 2)} km'),
+          if (notification.targetKm != null)
+            _DetailRow(label: AppCopy.current.target, value: '${AppCopy.number(notification.targetKm!, 2)} km'),
+          if (notification.remainingKm != null)
+            _DetailRow(label: AppCopy.current.remainingLabel, value: '${AppCopy.number(notification.remainingKm!, 2)} km'),
+          _DetailRow(label: AppCopy.current.recordedOn, value: _formatDate(notification.createdAt)),
           if (_canManage)
             Padding(
-              padding: const EdgeInsets.only(top: 14),
+              padding: EdgeInsets.only(top: 14),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilledButton.icon(onPressed: onResetTrip, icon: const Icon(Icons.restart_alt), label: const Text('Zerar e nova meta')),
+                  FilledButton.icon(onPressed: onResetTrip, icon: Icon(Icons.restart_alt), label: Text(AppCopy.current.resetAndSetTarget)),
                   OutlinedButton.icon(
                     onPressed: onSendOilMessage,
-                    icon: const Icon(Icons.message_outlined),
-                    label: const Text('Mensagem óleo'),
+                    icon: Icon(Icons.message_outlined),
+                    label: Text(AppCopy.current.oilChangeMessage),
                   ),
                   OutlinedButton.icon(
                     onPressed: onToggleMute,
                     icon: Icon(
                       state.isDeviceMuted(notification.deviceId) ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
                     ),
-                    label: Text(state.isDeviceMuted(notification.deviceId) ? 'Reativar alertas' : 'Silenciar para mim'),
+                    label: Text(state.isDeviceMuted(notification.deviceId) ? AppCopy.current.enableAlerts : AppCopy.current.muteForMe),
                   ),
                 ],
               ),
@@ -280,6 +249,21 @@ class _NotificationCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String get _localizedTitle => switch (notification.type) {
+    'trip' => AppCopy.current.mileageTargetReached,
+    'charge' => AppCopy.current.powerDisconnected,
+    _ => notification.title,
+  };
+  String get _localizedBody {
+    final name = notification.deviceName;
+    if (name == null) return notification.body;
+    if (notification.type == 'charge') return AppCopy.current.powerDisconnectedBody(name);
+    if (notification.type == 'trip' && notification.tripKm != null) {
+      return AppCopy.current.mileageReachedBody(name, AppCopy.number(notification.tripKm!, 2));
+    }
+    return notification.body;
   }
 
   bool get _canManage {
@@ -298,13 +282,7 @@ class _NotificationCard extends StatelessWidget {
     return '${notification.deviceName} - ${_formatDate(notification.createdAt)}';
   }
 
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-    return '$day/$month/${date.year} $hour:$minute';
-  }
+  String _formatDate(DateTime date) => AppCopy.dateTime(date);
 }
 
 class _DetailRow extends StatelessWidget {
@@ -316,10 +294,13 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: EdgeInsets.only(top: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [SizedBox(width: 96, child: Text(label, style: Theme.of(context).textTheme.bodySmall)), Expanded(child: Text(value))],
+        children: [
+          SizedBox(width: 96, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(child: Text(value)),
+        ],
       ),
     );
   }

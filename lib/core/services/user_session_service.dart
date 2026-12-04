@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 
 class UserSessionService extends GetxService {
-  final RxBool isAdmin = true.obs;
+  final RxBool isAdmin = false.obs;
   final RxString userEmail = ''.obs;
   final RxString name = ''.obs;
   final RxString sessionId = ''.obs;

@@ -1,3 +1,5 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/ui/controllers/client_create_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,65 +10,65 @@ class ClientCreatePage extends GetView<ClientCreateController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cadastrar cliente')),
+      appBar: AppBar(title: Text(AppCopy.current.addClient)),
       body: Obx(
         () => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.lg),
           children: [
             TextField(
               controller: controller.nameController,
-              decoration: const InputDecoration(labelText: 'Nome', prefixIcon: Icon(Icons.person_outline)),
+              decoration: InputDecoration(labelText: AppCopy.current.name, prefixIcon: Icon(Icons.person_outline)),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             TextField(
               controller: controller.emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'E-mail', prefixIcon: Icon(Icons.alternate_email)),
+              decoration: InputDecoration(labelText: AppCopy.current.email, prefixIcon: Icon(Icons.alternate_email)),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             TextField(
               controller: controller.phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Telefone', prefixIcon: Icon(Icons.phone_outlined)),
+              decoration: InputDecoration(labelText: AppCopy.current.phone, prefixIcon: Icon(Icons.phone_outlined)),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             TextField(
               controller: controller.passwordController,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Senha de acesso', prefixIcon: Icon(Icons.lock_outline)),
+              decoration: InputDecoration(labelText: AppCopy.current.accessPassword, prefixIcon: Icon(Icons.lock_outline)),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: () => controller.pickContractStart(context),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Cliente desde', prefixIcon: Icon(Icons.event_available_outlined)),
+                decoration: InputDecoration(labelText: AppCopy.current.clientSince, prefixIcon: Icon(Icons.event_available_outlined)),
                 child: Text(controller.formatDate(controller.contractStart.value)),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: AppSpacing.md),
             InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: () => controller.pickExpiresAt(context),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Primeiro vencimento', prefixIcon: Icon(Icons.event_outlined)),
+                decoration: InputDecoration(labelText: AppCopy.current.firstDueDate, prefixIcon: Icon(Icons.event_outlined)),
                 child: Text(controller.formatDate(controller.expiresAt.value)),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Calculado como "cliente desde" + 1 mês — pode ajustar se precisar.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            SizedBox(height: AppSpacing.sm),
+            Text(
+              AppCopy.current.calculatedAsOneMonthAfterClientSinceAdjustIfNeeded,
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: controller.isSaving.value ? null : controller.save,
                 icon: controller.isSaving.value
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.save_outlined),
-                label: const Text('Cadastrar'),
+                    ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Icon(Icons.save_outlined),
+                label: Text(AppCopy.current.add),
               ),
             ),
           ],

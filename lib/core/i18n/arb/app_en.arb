@@ -1,0 +1,770 @@
+{
+  "@@locale": "en",
+  "signIn": "Sign in",
+  "accessYourAccountToContinue": "Access your account to continue",
+  "email": "Email",
+  "password": "Password",
+  "rememberMe": "Remember me",
+  "smartFleetTracking": "Smart fleet tracking",
+  "devices": "Devices",
+  "clientsAndBilling": "Clients and billing",
+  "settings": "Settings",
+  "notificationPreferences": "Notification preferences",
+  "administration": "Administration",
+  "signOut": "Sign out",
+  "mileage": "Mileage",
+  "notifications": "Notifications",
+  "gracePeriodMigration": "Grace period migration",
+  "billingSettings": "Billing settings",
+  "companyName": "Company name",
+  "pixKeyType": "PIX key type",
+  "pixKey": "PIX key",
+  "pricePerVehicle": "Price per vehicle",
+  "clientTotalThisPriceNumberOfVehicles": "Client total: this price × number of vehicles",
+  "dailyInterestAfterDueDate": "Daily interest after due date (%)",
+  "gracePeriodBeforeBlockingDays": "Grace period before blocking (days)",
+  "theDueDateStaysTheSameAccessIsBlockedAfterThisGracePeriod": "The due date stays the same. Access is blocked after this grace period.",
+  "welcomeMessage": "Welcome message",
+  "textUsedInSendContract": "Text used in “Send contract”",
+  "save": "Save",
+  "restore": "Restore",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "attention": "Attention",
+  "confirmToPerformThisAction": "Confirm to perform this action.",
+  "error": "Error",
+  "success": "Success",
+  "saved": "Saved",
+  "name": "Name",
+  "phone": "Phone",
+  "client": "Client",
+  "clients": "Clients",
+  "vehicle": "Vehicle",
+  "link": "Link",
+  "remove": "Remove",
+  "edit": "Edit",
+  "close": "Close",
+  "copy": "Copy",
+  "loading": "Loading…",
+  "saving": "Saving…",
+  "searchDevices": "Search devices…",
+  "searchClients": "Search clients…",
+  "loadingDevices": "Loading devices…",
+  "noDevicesFound": "No devices found",
+  "noClientsFound": "No clients found",
+  "addDevice": "Add device",
+  "addClient": "Add client",
+  "nameRequired": "Name required",
+  "enterTheClientSName": "Enter the client's name.",
+  "enterADeviceName": "Enter a device name.",
+  "emailRequired": "Email required",
+  "enterTheClientSEmail": "Enter the client's email.",
+  "passwordRequired": "Password required",
+  "setAPasswordForTheClient": "Set a password for the client.",
+  "datesRequired": "Dates required",
+  "enterTheContractStartAndFirstDueDate": "Enter the contract start and first due date.",
+  "dueDateRequired": "Due date required",
+  "enterTheClientSExpirationDate": "Enter the client's expiration date.",
+  "couldNotUpdateTheClient": "Could not update the client.",
+  "clientUpdatedSuccessfully": "Client updated successfully.",
+  "couldNotCreateTheClient": "Could not create the client.",
+  "clientCreatedSuccessfully": "Client created successfully.",
+  "couldNotLoadClients": "Could not load clients",
+  "couldNotLoadDevices": "Could not load devices",
+  "couldNotLoadClientDevices": "Could not load client devices",
+  "couldNotSendCommand": "Could not send command",
+  "invalidCredentials": "Invalid credentials",
+  "settingsSaved": "Settings saved",
+  "messageRestored": "Message restored",
+  "theDefaultMessageHasBeenRestored": "The default message has been restored.",
+  "incompleteSettings": "Incomplete settings",
+  "phoneNumberMissing": "Phone number missing",
+  "enterTheClientSPhoneNumberBeforeSending": "Enter the client's phone number before sending.",
+  "invalidPhoneNumber": "Invalid phone number",
+  "theClientSPhoneNumberIsInvalid": "The client's phone number is invalid.",
+  "couldNotOpenWhatsapp": "Could not open WhatsApp",
+  "couldNotOpenWhatsappAlt": "Could not open WhatsApp.",
+  "linkVehicle": "Link vehicle",
+  "vehicleLinkedToTheClient": "Vehicle linked to the client.",
+  "couldNotLinkTheVehicle": "Could not link the vehicle.",
+  "unlink": "Unlink",
+  "vehicleUnlinked": "Vehicle unlinked.",
+  "couldNotUnlinkTheVehicle": "Could not unlink the vehicle.",
+  "selectDate": "Select date",
+  "notAvailable": "not available",
+  "noDueDate": "no due date",
+  "noDueDateAlt": "No due date",
+  "couldNotGetYourLocation": "Could not get your location.",
+  "couldNotCalculateARouteToTheVehicle": "Could not calculate a route to the vehicle.",
+  "imeiRequired": "IMEI required",
+  "enterOrScanTheTrackerSImei": "Enter or scan the tracker's IMEI.",
+  "phoneNumberRequired": "Phone number required",
+  "enterOrScanTheSimPhoneNumber": "Enter or scan the SIM phone number.",
+  "couldNotCreateTheDevice": "Could not create the device.",
+  "deviceAdded": "Device added",
+  "scanCode": "Scan code",
+  "notNow": "Not now",
+  "completed": "Completed",
+  "noDataForTheSelectedPeriod": "No data for the selected period",
+  "noDataInThisPeriod": "No data in this period",
+  "couldNotCancelTheReminder": "Could not cancel the reminder.",
+  "noActiveMileageReminders": "No active mileage reminders.",
+  "noNotificationsYet": "No notifications yet.",
+  "resetTripMileage": "Reset trip mileage",
+  "newTargetInKm": "New target in km",
+  "eG1000": "e.g. 1000",
+  "vehicleNotFound": "Vehicle not found",
+  "couldNotFindThisVehicleInTheApp": "Could not find this vehicle in the app.",
+  "odometerUnavailable": "Odometer unavailable",
+  "vehicleMileageIsRequiredToResetTheTarget": "Vehicle mileage is required to reset the target.",
+  "invalidTarget": "Invalid target",
+  "enterATargetGreaterThanZero": "Enter a target greater than zero.",
+  "oilChange": "Oil change",
+  "couldNotResetTripMileage": "Could not reset trip mileage.",
+  "tripMileageResetAndNewTargetSet": "Trip mileage reset and new target set.",
+  "notificationsDisabled": "Notifications disabled",
+  "notificationsEnabled": "Notifications enabled",
+  "alertsForThisVehicleAreMutedForYou": "Alerts for this vehicle are muted for you.",
+  "alertsForThisVehicleAreEnabledForYou": "Alerts for this vehicle are enabled for you.",
+  "thisNotificationHasNoAssociatedVehicle": "This notification has no associated vehicle.",
+  "clientNotFound": "Client not found",
+  "noClientIsLinkedToThisVehicle": "No client is linked to this vehicle.",
+  "theClientHasNoPhoneNumber": "The client has no phone number.",
+  "yourVehicle": "your vehicle",
+  "totalMileage": "Total mileage",
+  "distanceTravelled": "Distance travelled",
+  "target": "Target",
+  "remaining": "Remaining",
+  "recordedOn": "Recorded on",
+  "resetAndSetTarget": "Reset and set target",
+  "oilChangeMessage": "Oil change message",
+  "enableAlerts": "Enable alerts",
+  "muteForMe": "Mute for me",
+  "notificationSettings": "Notification settings",
+  "alertTypes": "Alert types",
+  "chooseWhichEventsTriggerNotifications": "Choose which events trigger notifications.",
+  "powerDisconnected": "Power disconnected",
+  "notifyWhenTheTrackerLosesVehiclePower": "Notify when the tracker loses vehicle power.",
+  "mileageTarget": "Mileage target",
+  "notifyWhenAVehicleReachesItsTripATarget": "Notify when a vehicle reaches its Trip A target.",
+  "theVehicleBadgeAndDetailNoticeRemainVisibleWhenTheTargetIsReachedEvenWithNotificationsDisa": "The vehicle badge and detail notice remain visible when the target is reached, even with notifications disabled.",
+  "enableToReceiveTheAlertsBelow": "Enable to receive the alerts below.",
+  "linkedVehicles": "Linked vehicles",
+  "noVehiclesLinkedToThisClient": "No vehicles linked to this client.",
+  "addVehicle": "Add vehicle",
+  "searchByNameOrId": "Search by name or ID",
+  "searchForAnAvailableVehicle": "Search for an available vehicle.",
+  "noVehiclesMatchYourSearch": "No vehicles match your search.",
+  "noLinkedVehicles": "No linked vehicles",
+  "linkAVehicleToThisClientToViewItOnTheMap": "Link a vehicle to this client to view it on the map.",
+  "editClient": "Edit client",
+  "newPassword": "New password",
+  "leaveBlankToKeepTheCurrentPassword": "Leave blank to keep the current password",
+  "expirationDate": "Expiration date",
+  "saveChanges": "Save changes",
+  "dueToday": "Due today",
+  "actions": "Actions",
+  "viewOnMap": "View on map",
+  "viewOnMapAlt": "view on map",
+  "sendContract": "Send contract",
+  "sendPaymentReminder": "Send payment reminder",
+  "contractUpToDate": "Contract up to date",
+  "confirmRenewal": "Renew the contract for {client}?",
+  "accessPassword": "Access password",
+  "clientSince": "Client since",
+  "firstDueDate": "First due date",
+  "calculatedAsOneMonthAfterClientSinceAdjustIfNeeded": "Calculated as one month after “Client since”. Adjust if needed.",
+  "viewVehicleDetails": "View vehicle details?",
+  "doYouWantToUnblockThisVehicle": "Do you want to unblock this vehicle?",
+  "blockThisVehicleThisMayStopItRemotely": "Block this vehicle? This may stop it remotely.",
+  "blockVehicle": "Block vehicle",
+  "unblockVehicle": "Unblock vehicle",
+  "block": "Block",
+  "unblock": "Unblock",
+  "trackerImei": "Tracker IMEI",
+  "simPhoneNumber": "SIM phone number",
+  "afterAddingTheDeviceOpenItsDetailsToConfigureTheTrackerBySms": "After adding the device, open its details to configure the tracker by SMS.",
+  "report": "Report",
+  "completedMileageTargets": "Completed mileage targets",
+  "mileageHistory": "Mileage history",
+  "chooseAPeriodToRetrieveMileageFromTheServer": "Choose a period to retrieve mileage from the server.",
+  "ignitionOn": "Ignition on",
+  "on": "On",
+  "off": "Off",
+  "thisVehicleReachedItsTripAMileageTargetSetANewTargetToClearThisNotice": "This vehicle reached its Trip A mileage target. Set a new target to clear this notice.",
+  "linkedTo": "Linked to",
+  "noLinkedClient": "No linked client",
+  "noTarget": "No target",
+  "total": "Total",
+  "newMileageTarget": "New mileage target",
+  "nameTheReminderAndEnterATargetInKm": "Name the reminder and enter a target in km",
+  "theCurrentReminderWillCloseAndANewOneWillStartNow": "The current reminder will close and a new one will start now",
+  "enterAReminderName": "Enter a reminder name.",
+  "couldNotSaveTheReminder": "Could not save the reminder.",
+  "targetSaved": "Target saved",
+  "mileageTargetSaved": "Mileage target saved.",
+  "targetKm": "Target (km)",
+  "cancelled": "Cancelled",
+  "trackerSetupBySms": "Tracker setup by SMS",
+  "noSimPhoneNumberRegistered": "No SIM phone number registered",
+  "required": "Required",
+  "sendBySms": "Send by SMS",
+  "clearMapFilter": "Clear map filter",
+  "distance": "Distance",
+  "share": "Share",
+  "clearRoute": "Clear route",
+  "getDirections": "Get directions",
+  "cancelReminder": "Cancel reminder",
+  "unknownLockState": "Unknown lock state",
+  "whatWouldYouLikeToDo": "What would you like to do?",
+  "unblockVehicleAlt": "Unblock vehicle",
+  "blockVehicleAlt": "Block vehicle",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "totalDistance": "Total distance",
+  "date": "Date",
+  "notificationPreferencesUpdated": "Notification preferences updated.",
+  "thisDeviceHasNoSimPhoneNumber": "This device has no SIM phone number.",
+  "couldNotOpenTheMessagingApp": "Could not open the messaging app.",
+  "commandCopiedToClipboard": "Command copied to clipboard.",
+  "vehicleOdometerIsNotAvailableYet": "Vehicle odometer is not available yet.",
+  "mileageTargetReached": "Mileage target reached",
+  "mileageAlert": "Mileage alert",
+  "ignitionOnAlt": "Ignition on",
+  "ignitionOff": "Ignition off",
+  "powerRestored": "Power restored",
+  "powerDisconnectedAlt": "⚠️ Power disconnected",
+  "power": "Power",
+  "vehicleSummary": "Vehicle summary",
+  "vehicleEvents": "Vehicle events",
+  "setUpBillingBeforeSendingMessages": "Set up billing before sending messages.",
+  "enterTheCompanyNameInBillingSettings": "Enter the company name in billing settings.",
+  "enterThePixKeyInBillingSettings": "Enter the PIX key in billing settings.",
+  "setAPricePerVehicleGreaterThanZeroInBillingSettings": "Set a price per vehicle greater than zero in billing settings.",
+  "enterAValidDailyInterestRateInBillingSettings": "Enter a valid daily interest rate in billing settings.",
+  "randomKey": "Random key",
+  "aDeviceWithThisImeiAlreadyExists": "A device with this IMEI already exists.",
+  "mileageReport": "Mileage report",
+  "server": "Server",
+  "timeZone": "Time zone",
+  "updateInterval": "Update interval",
+  "restart": "Restart",
+  "configureTheSimInternetConnectionCheckWithYourCarrierWhenChangingSim": "Configure the SIM internet connection. Check with your carrier when changing SIM.",
+  "username": "Username",
+  "connectTheTrackerToOurServer": "Connect the tracker to our server.",
+  "serverIp": "Server IP",
+  "port": "Port",
+  "setTheTrackerTimeZoneBrasiliaUtc3": "Set the tracker time zone (Brasília = UTC-3).",
+  "hours": "Hours",
+  "minutes": "Minutes",
+  "positionReportingIntervalWithIgnitionOnOffSeconds": "Position reporting interval with ignition on/off (seconds).",
+  "ignitionOnS": "Ignition on (s)",
+  "ignitionOffS": "Ignition off (s)",
+  "remotelyBlockTheVehicle": "Remotely block the vehicle.",
+  "unblockTheVehicle": "Unblock the vehicle.",
+  "restartTheTrackerSGsmGpsModule": "Restart the tracker's GSM/GPS module.",
+  "requestTheTrackerSCurrentStatus": "Request the tracker's current status.",
+  "online": "Online",
+  "offline": "Offline",
+  "unknownState": "Unknown state",
+  "moving": "Moving",
+  "stopped": "Stopped",
+  "unknownMovement": "Unknown movement",
+  "unknownIgnition": "Unknown ignition",
+  "lastKnownIgnition": "Last known ignition",
+  "powerConnected": "Power connected",
+  "powerRemoved": "Power removed",
+  "unknownPower": "Unknown power",
+  "reportedBlocked": "Reported blocked",
+  "reportedUnblocked": "Reported unblocked",
+  "unknownBlockState": "Unknown block state",
+  "commandSentAwaitingTelemetry": "Command sent; awaiting telemetry",
+  "commandNotConfirmed": "Command not confirmed",
+  "sendingCommand": "Sending command",
+  "statusLegend": "Status legend",
+  "colourIconAndTextRepresentTheStateReportedByTheTracker": "Colour, icon and text represent the state reported by the tracker.",
+  "healthyConfirmed": "Healthy / confirmed",
+  "attentionPending": "Attention / pending",
+  "failureCritical": "Failure / critical",
+  "informationSelection": "Information / selection",
+  "unknownInactive": "Unknown / inactive",
+  "language": "Language",
+  "appearance": "Appearance",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "preferences": "Preferences",
+  "tryAgain": "Try again",
+  "clearOrChangeYourSearchToSeeOtherVehicles": "Clear or change your search to see other vehicles.",
+  "couldNotLoadData": "Could not load data.",
+  "refresh": "Refresh",
+  "showMap": "Show map",
+  "showList": "Show list",
+  "nextVehicle": "Next vehicle",
+  "centerMap": "Center map",
+  "followVehicle": "Follow vehicle",
+  "vehicleDetails": "Vehicle details",
+  "overview": "Overview",
+  "history": "History",
+  "targets": "Targets",
+  "commands": "Commands",
+  "noPositionAvailable": "No position available",
+  "waitingForTrackerLocationData": "Waiting for tracker location data.",
+  "validGps": "Valid GPS at last report",
+  "noValidGpsFix": "No valid GPS fix",
+  "unknownGps": "Unknown GPS",
+  "lastCommunication": "Last communication",
+  "lastGpsPosition": "Last GPS position",
+  "noTimestampAvailable": "No timestamp available",
+  "notConfirmedAsCurrent": "Not confirmed as current",
+  "theAppConnectionWasInterruptedVehicleStatesAreTheLastReceived": "The app connection was interrupted. Vehicle states are the last received.",
+  "visualComponents": "Visual components",
+  "checkYourEntriesAndTryAgain": "Check your entries and try again.",
+  "couldNotCompleteTheOperation": "Could not complete the operation.",
+  "lastKnownValue": "Last known value: {value}",
+  "@lastKnownValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedAt": "Updated on {date}",
+  "@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysOverdue": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@daysOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysRemaining": "{count, plural, =1{1 day remaining} other{{count} days remaining}}",
+  "@daysRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vehicleCount": "{count, plural, =0{No vehicles} =1{1 vehicle} other{{count} vehicles}}",
+  "@vehicleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmLink": "Link {vehicle} to {client}?",
+  "@confirmLink": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmUnlink": "Unlink {vehicle} from this client?",
+  "@confirmUnlink": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "@confirmRenewal": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceAddedHint": "Find “{name}” in the list to configure it by SMS.",
+  "@deviceAddedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due date: {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mapTitle": "Map · {name}",
+  "@mapTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceStatusLine": "ID {id} · {status}",
+  "@deviceStatusLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "smsPhone": "Sent to SIM {phone}",
+  "@smsPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLocation": "Location of {name}: {link}",
+  "@shareLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "powerDisconnectedBody": "Vehicle {name} lost external power.",
+  "@powerDisconnectedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageReachedBody": "Vehicle {name} reached {distance} km.",
+  "@mileageReachedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleLabel": "Vehicle: {name}",
+  "@vehicleLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "graceApplied": "Grace period applied to {count} client(s).",
+  "@graceApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graceFailed": "Could not apply the grace period for {name}.",
+  "@graceFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appliedOn": "Applied on {date}",
+  "@appliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "applyPending": "Apply to all pending ({count})",
+  "@applyPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graceMigrationHint": "Adds a {days}-day grace period before blocking access. The billing due date stays the same.",
+  "@graceMigrationHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "openBillingSettings": "{message}\n\nOpen billing settings?",
+  "@openBillingSettings": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "willNotify": "You will be notified at {distance} km.",
+  "@willNotify": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Add",
+  "all": "All",
+  "active": "Active",
+  "overdue": "Overdue",
+  "clear": "Clear",
+  "apply": "Apply",
+  "pending": "Pending",
+  "scan": "Scan",
+  "reset": "Reset",
+  "copied": "Copied",
+  "today": "Today",
+  "message": "Message",
+  "remainingLabel": "Remaining",
+  "renew": "Renew",
+  "status": "Status",
+  "confirmClear": "Clear all notifications?",
+  "errorLogin": "Could not sign in. Check your credentials and try again.",
+  "notificationHistoryHint": "Past notifications retain the text recorded at the time of the event.",
+  "billingReminder": "Hello, {name} 👋\n\nThis is a reminder of your monthly fee for the services provided by {company}.\n\n📅 Due date: *{date}*\n💰 Amount until the due date: *{total}*\n{devices}\n\nThis amount is valid until the due date. Please plan your payment in advance. 😉\n\n💳 PIX ({pixType}):\n{pix}\n\nIf you have already paid, please disregard this message.\n\nThank you for your trust 🙏",
+  "@billingReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDueToday": "Hello, {name} 👋\n\nYour monthly fee for the services provided by {company} is due today.\n\n📅 Due date: *{date}*\n💰 Amount valid until the end of today: *{total}*\n{devices}\n\n💳 PIX ({pixType}):\n{pix}\n\nWe look forward to receiving your payment. If you have already paid, please disregard this message.\n\nThank you for your understanding and trust 🙏",
+  "@billingDueToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOverdue": "Hello, {name} 👋\n\nYour monthly fee for the services provided by {company} is overdue. Please arrange payment as soon as possible.\n\n📅 Due date: *{date}*\nDays overdue: {days}\n\nBase amount: {total}\n{devices}\nAfter the due date, daily interest of {interest} applies.\n\n💰 Updated amount for payment today: *{updated}*\n\n💳 PIX ({pixType}):\n{pix}\n\nIf you have already paid, please disregard this message.\n\nThank you for your understanding. We are happy to help 🙏",
+  "@billingOverdue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "devices": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      },
+      "updated": {
+        "type": "String"
+      },
+      "pixType": {
+        "type": "String"
+      },
+      "pix": {
+        "type": "String"
+      }
+    }
+  },
+  "contractRenewed": "Hello, {name} 👋\n\nGood news! 🎉 Your contract has been renewed successfully.\n\nThank you for trusting our services. We are happy to help whenever you need us.\n\nKind regards,\nThe {company} team",
+  "@contractRenewed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "contractCurrent": "Hello, {name} 👋\n\nYour contract is up to date. Thank you for continuing to use our services!\n\n📅 Next due date: *{date}*\n\nThank you for your trust. We are happy to help 🙏",
+  "@contractCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "financialTerms": "{message}\n\n📋 *Financial terms*\n\n• Number of vehicles: {count}\n• Price per vehicle: {price}\n• Agreed amount: *{total}*\n• Valid until the due date: *{date}*\n• Daily interest after the due date: {interest}",
+  "@financialTerms": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "oilReminder": "Hello, {name} 👋\n\nHere is a friendly reminder to help you care for your vehicle.\n\n🚗 Vehicle: {vehicle}\n📍 Distance since the last reset: {distance} km\n\nDepending on your maintenance schedule, this may be a good time to check or change the oil.\n\nThere is no rush: this is a reminder to help with your routine. We are happy to help 🙏",
+  "@oilReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultWelcome": "Dear client, thank you for using our services.\n\nYour service includes 24-hour tracking, notifications and mileage monitoring, with no minimum-term commitment.\n\nThe agreed price is valid until the due date. Daily interest applies afterward as communicated by support. After {days} calendar days overdue, access may be blocked automatically.\n\nYou may cancel at any time without a cancellation fee. If cancelling, arrange tracker removal before that deadline. We are happy to help.",
+  "@defaultWelcome": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "clientLinksSessionExpired": "Your session expired while loading vehicles. Sign in again.",
+  "clientLinksForbidden": "Your account cannot access these clients’ vehicles.",
+  "clientLinksTimeout": "The server took too long to load linked vehicles. Try again.",
+  "clientLinksInvalidResponse": "The server returned vehicle data in an unexpected format.",
+  "unknownLockCommandHint": "The tracker has not reported its lock state yet. Choose the command to send. The state will update when telemetry confirms it.",
+  "commandSessionExpired": "Your session expired. Sign in again to send commands.",
+  "commandForbidden": "Your account does not have permission to send this command.",
+  "commandConflict": "The server reported a pending command or an uncertain result. Check command history before resending.",
+  "commandTimeout": "The send result was not confirmed in time. Check the state before trying again.",
+  "commandNetwork": "Could not confirm command dispatch because of a connection failure.",
+  "commandRejected": "The server rejected the command.",
+  "editVehicle": "Edit vehicle",
+  "couldNotUpdateVehicle": "Could not update the vehicle.",
+  "vehicleUpdated": "Vehicle updated successfully.",
+  "sendTargetWhatsapp": "Send target by WhatsApp",
+  "noActiveTarget": "This vehicle has no active target.",
+  "mileageTargetProgress": "Hello, {client} 👋\n\n📊 *Mileage target progress*\n\n🚗 Vehicle: {vehicle}\n🔧 Reminder: {reminder}\n\n• Travelled since the target started: *{traveled} km*\n• Configured target: *{target} km*\n• Remaining to reach the target: *{remaining} km*\n• Total vehicle mileage: {total} km\n\nWe are keeping track to help you plan maintenance. We are happy to help! 🙏",
+  "@mileageTargetProgress": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "String"
+      },
+      "traveled": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageTargetAlert": "Hello, {client} 👋\n\n🚨 *Mileage target reached*\n\n🚗 Vehicle: {vehicle}\n🔧 Reminder: {reminder}\n\n• Travelled since the target started: *{traveled} km*\n• Configured target: *{target} km*\n• Distance beyond the target: *{exceeded} km*\n• Total vehicle mileage: {total} km\n\n⚠️ *The configured target has been reached.* Check the maintenance planned for this reminder and schedule service.\n\nWe are happy to help 🙏",
+  "@mileageTargetAlert": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "String"
+      },
+      "traveled": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "exceeded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "openOwnWhatsapp": "Open my WhatsApp",
+  "confirmWhatsappWithoutRecipient": "No client or valid phone number is linked to this vehicle. Open the message in your WhatsApp to choose a conversation?",
+  "genericWhatsappGreeting": "Hello 👋"
+}

@@ -1,6 +1,9 @@
+import 'package:app_tracking/core/config/trip_alert_config.dart';
 // lib/main.dart
 import 'package:app_tracking/core/bindings/main.binding.dart';
-import 'package:app_tracking/core/i18n/translation.dart';
+import 'package:app_tracking/core/i18n/generated/app_localizations.dart';
+import 'package:app_tracking/core/config/app_identity.dart';
+import 'package:app_tracking/core/services/app_preferences.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:app_tracking/core/routes/routes.dart';
 import 'package:app_tracking/core/services/auth_service.dart';
@@ -11,7 +14,6 @@ import 'package:app_tracking/core/services/work_manager_service.dart';
 import 'package:app_tracking/ui/pages/login/login_page.dart';
 import 'package:app_tracking/ui/pages/splash/splash_page.dart';
 import 'package:app_tracking/ui/theme/app_theme.dart';
-import 'package:app_tracking/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
@@ -19,20 +21,22 @@ import 'package:get_storage/get_storage.dart';
 import 'package:workmanager/workmanager.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   await GetStorage.init();
-  Workmanager().initialize(callbackDispatcher);
+  await AppPreferences.instance.initialize();
+  await Workmanager().initialize(callbackDispatcher);
   final notificationService = NotificationService();
   await notificationService.init();
 
   await Workmanager().registerPeriodicTask(
-    Constants.taskTripAlert, // uniqueName
-    Constants.taskTripAlert, // taskName
-    frequency: Duration(minutes: Constants.minFrequencyWorkmanager),
+    TripAlertConfig.task, // uniqueName
+    TripAlertConfig.task, // taskName
+    frequency: Duration(minutes: TripAlertConfig.normalFrequencyMinutes),
     existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
   );
 
-  Workmanager().registerOneOffTask("trip_manual", Constants.taskTripAlert);
+  Workmanager().registerOneOffTask(TripAlertConfig.manualTask, TripAlertConfig.task);
 
   final launchDetails = await notificationService.getLaunchDetails();
   await notificationService.requestPermission();
@@ -40,46 +44,51 @@ void main() async {
   runApp(MyApp(notificationPayload: launchDetails?.notificationResponse?.payload));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   // final TraccarService traccarService = TraccarService();
   final String? notificationPayload;
 
   const MyApp({super.key, this.notificationPayload});
 
   @override
-  Widget build(BuildContext context) {
-    return GetMaterialApp(
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final Future<bool> _auth = _checkAuth();
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: AppPreferences.instance,
+    builder: (context, _) => GetMaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system, // 🔥 automático
-      translations: AppTranslations(),
-      locale: const Locale('pt', 'BR'),
-      fallbackLocale: const Locale('en', 'US'),
-      title: 'Traccar App',
+      themeMode: AppPreferences.instance.themeMode,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppPreferences.supportedLocales,
+      locale: AppPreferences.instance.effectiveLocale,
+      title: AppIdentity.name,
       initialBinding: MainBinding(),
       getPages: mainRouters,
       home: FutureBuilder<bool>(
-        future: _checkAuth(),
+        future: _auth,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const SplashPage();
-          }
+          if (snapshot.connectionState == ConnectionState.waiting) return const SplashPage();
           return choiseFirstPage(snapshot.data == true);
         },
       ),
-    );
-  }
+    ),
+  );
 
   choiseFirstPage(data) {
     if (data == true) {
-      if (notificationPayload != null) return const _RouteRedirect(route: Routes.NOTIFICATIONS);
+      if (widget.notificationPayload != null) return _RouteRedirect(route: Routes.notifications);
       // Precisa passar pelo roteador (não retornar HomePage() direto) pra
-      // HomeBinding rodar — senão HomeController/MapCustomController nunca
+      // HomeBinding rodar — senão HomeController nunca
       // são registrados e a Home quebra ao tentar encontrá-los.
-      return const _RouteRedirect(route: Routes.HOME);
+      return _RouteRedirect(route: Routes.home);
     } else {
-      return LoginPage(notificationPayload: notificationPayload);
+      return LoginPage(notificationPayload: widget.notificationPayload);
     }
   }
 

@@ -1,3 +1,5 @@
+import 'package:app_tracking/core/config/storage_keys.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -10,7 +12,7 @@ void notificationTapBackground(NotificationResponse response) {
 }
 
 class NotificationService {
-  static const pendingNavigationKey = 'pending_notification_navigation';
+  static const pendingNavigationKey = StorageKeys.pendingNavigation;
 
   final FlutterLocalNotificationsPlugin _plugin;
 
@@ -34,7 +36,7 @@ class NotificationService {
   }
 
   static void savePendingNavigation() {
-    GetStorage().write(pendingNavigationKey, Routes.NOTIFICATIONS);
+    GetStorage().write(pendingNavigationKey, Routes.notifications);
   }
 
   static bool openPendingNavigation() {
@@ -65,12 +67,12 @@ class NotificationService {
     final bigTextStyle = BigTextStyleInformation(
       body,
       contentTitle: title,
-      summaryText: 'Resumo de veículos',
+      summaryText: AppCopy.current.vehicleSummary,
     );
 
     final androidDetails = AndroidNotificationDetails(
       'traccar_events',
-      'Eventos do Veículo',
+      AppCopy.current.vehicleEvents,
       importance: Importance.max,
       priority: Priority.high,
       styleInformation: bigTextStyle,

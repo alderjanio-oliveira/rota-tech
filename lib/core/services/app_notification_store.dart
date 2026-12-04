@@ -1,12 +1,13 @@
+import 'package:app_tracking/core/config/storage_keys.dart';
 import 'dart:convert';
 
 import 'package:app_tracking/ui/model/app_notification_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppNotificationStore {
-  static const notificationsKey = 'app_notifications';
-  static const activeTripAlertsKey = 'active_trip_alerts';
-  static const mutedDeviceAlertsKey = 'muted_device_alerts';
+  static const notificationsKey = StorageKeys.notifications;
+  static const activeTripAlertsKey = StorageKeys.activeTripAlerts;
+  static const mutedDeviceAlertsKey = StorageKeys.mutedDeviceAlerts;
 
   final SharedPreferencesAsync _prefs;
 
@@ -17,9 +18,7 @@ class AppNotificationStore {
     if (raw == null || raw.isEmpty) return [];
 
     final data = jsonDecode(raw) as List;
-    return data
-        .map((item) => AppNotificationModel.fromJson(Map<String, dynamic>.from(item)))
-        .toList()
+    return data.map((item) => AppNotificationModel.fromJson(Map<String, dynamic>.from(item))).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 

@@ -1,3 +1,4 @@
+import 'package:app_tracking/ui/pages/settings/preferences_page.dart';
 import 'package:app_tracking/core/bindings/auth_bindings.dart';
 import 'package:app_tracking/core/bindings/billing_config_binding.dart';
 import 'package:app_tracking/core/bindings/clients/client_create.dart';
@@ -25,21 +26,22 @@ import 'package:app_tracking/ui/pages/vehicle/vehicle_details_page.dart';
 import 'package:get/get.dart';
 
 List<GetPage<dynamic>> mainRouters = <GetPage<dynamic>>[
-  GetPage(name: Routes.LOGIN, page: () => LoginPage(), binding: AuthBindings()),
-  GetPage(name: Routes.HOME, page: () => HomePage(), binding: HomeBinding()),
-  GetPage(name: Routes.MAP, page: () => const ClientMapPage(), binding: MapBinding()),
+  GetPage(name: Routes.preferences, page: () => const PreferencesPage()),
+  GetPage(name: Routes.login, page: () => LoginPage(), binding: AuthBindings()),
+  GetPage(name: Routes.home, page: () => HomePage(), binding: HomeBinding()),
+  GetPage(name: Routes.map, page: () => const ClientMapPage(), binding: MapBinding()),
   GetPage(
-    name: Routes.VEHICLE_DETAILS,
+    name: Routes.vehicleDetails,
     page: () => VehicleDetailsPage(device: Get.arguments ?? ''),
     binding: VehicleDetailsBindings(),
   ),
-  GetPage(name: Routes.CLIENTS, page: () => const ClientsAdminPage()),
-  GetPage(name: Routes.BILLING_CONFIG, page: () => const BillingConfigPage(), binding: BillingConfigBinding()),
-  GetPage(name: Routes.TRIP_DETAILS, page: () => TripDetailsPage()),
-  GetPage(name: Routes.NOTIFICATIONS, page: () => const NotificationsPage()),
-  GetPage(name: Routes.NOTIFICATION_CONFIG, page: () => NotificationConfigPage(), binding: NotificationConfigBindings()),
-  GetPage(name: Routes.CLIENTS_DETAILS, page: () => const ClientsDatailsPage(), binding: ClientsDetailsBinding()),
-  GetPage(name: Routes.LEGACY_TOLERANCE, page: () => const LegacyTolerancePage(), binding: LegacyToleranceBinding()),
-  GetPage(name: Routes.CLIENTS_CREATE, page: () => const ClientCreatePage(), binding: ClientCreateBinding()),
-  GetPage(name: Routes.DEVICE_CREATE, page: () => const DeviceCreatePage(), binding: DeviceCreateBinding()),
+  GetPage(name: Routes.clients, page: () => const ClientsAdminPage()),
+  GetPage(name: Routes.billingConfig, page: () => const BillingConfigPage(), binding: BillingConfigBinding()),
+  GetPage(name: Routes.tripDetails, page: () => TripDetailsPage()),
+  GetPage(name: Routes.notifications, page: () => const NotificationsPage()),
+  GetPage(name: Routes.notificationConfig, page: () => NotificationConfigPage(), binding: NotificationConfigBindings()),
+  GetPage(name: Routes.clientsDetails, page: () => const ClientsDatailsPage(), binding: ClientsDetailsBinding()),
+  GetPage(name: Routes.legacyTolerance, page: () => const LegacyTolerancePage(), binding: LegacyToleranceBinding()),
+  GetPage(name: Routes.clientsCreate, page: () => const ClientCreatePage(), binding: ClientCreateBinding()),
+  GetPage(name: Routes.deviceCreate, page: () => const DeviceCreatePage(), binding: DeviceCreateBinding()),
 ];

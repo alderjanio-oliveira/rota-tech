@@ -51,6 +51,9 @@ class ApiHelper {
     return response;
   }
 
+  Future<http.Response> putJson(Map<String, dynamic> body, String url) =>
+      http.put(Uri.parse(url), headers: _buildHeaders(), body: jsonEncode(body));
+
   Map<String, String> _buildHeaders() {
     final headers = {'Accept': 'application/json', 'Content-Type': 'application/json'};
     if (session.sessionId.value.isNotEmpty) {

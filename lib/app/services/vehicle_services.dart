@@ -1,3 +1,4 @@
+import 'package:app_tracking/data/telemetry_values.dart';
 import 'dart:convert';
 
 import 'package:app_tracking/app/services/reverse_geocode_service.dart';
@@ -18,7 +19,7 @@ class VehicleServices extends GetxService {
 
   Future<List<dynamic>> getDevices() async {
     final url = Uri.parse('$baseUrl/devices?userId=${session.userId.value}');
-    final response = await http.get(url, headers: _buildHeaders());
+    final response = await http.get(url, headers: _buildHeaders()).timeout(const Duration(seconds: 20));
 
     if (response.statusCode == 200) {
       try {
@@ -33,7 +34,7 @@ class VehicleServices extends GetxService {
   }
 
   Future<Map<int, Map<String, dynamic>>> getLastPositions() async {
-    final response = await http.get(Uri.parse('$baseUrl/positions'), headers: _buildHeaders());
+    final response = await http.get(Uri.parse('$baseUrl/positions'), headers: _buildHeaders()).timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200) {
       throw Exception('Erro ao buscar posições');
@@ -41,7 +42,10 @@ class VehicleServices extends GetxService {
 
     final List list = json.decode(response.body);
 
-    return {for (var p in list) p['deviceId']: p};
+    return {
+      for (final p in list)
+        if (p is Map && TelemetryValues.id(p['deviceId']) != null) TelemetryValues.id(p['deviceId'])!: Map<String, dynamic>.from(p),
+    };
   }
 
   Map<String, String> _buildHeaders() {

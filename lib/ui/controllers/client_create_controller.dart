@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/app/services/client_admin_service.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:app_tracking/ui/controllers/clients_controller.dart';
@@ -76,20 +77,21 @@ class ClientCreateController extends GetxController {
   }
 
   Future<void> save() async {
+    if (isSaving.value) return;
     if (nameController.text.trim().isEmpty) {
-      Get.snackbar('Nome obrigatório', 'Informe o nome do cliente.');
+      Get.snackbar(AppCopy.current.nameRequired, AppCopy.current.enterTheClientSName);
       return;
     }
     if (emailController.text.trim().isEmpty) {
-      Get.snackbar('E-mail obrigatório', 'Informe o e-mail do cliente.');
+      Get.snackbar(AppCopy.current.emailRequired, AppCopy.current.enterTheClientSEmail);
       return;
     }
     if (passwordController.text.trim().isEmpty) {
-      Get.snackbar('Senha obrigatória', 'Defina uma senha de acesso pro cliente.');
+      Get.snackbar(AppCopy.current.passwordRequired, AppCopy.current.setAPasswordForTheClient);
       return;
     }
     if (contractStart.value == null || expiresAt.value == null) {
-      Get.snackbar('Datas obrigatórias', 'Informe o início do contrato e o primeiro vencimento.');
+      Get.snackbar(AppCopy.current.datesRequired, AppCopy.current.enterTheContractStartAndFirstDueDate);
       return;
     }
 
@@ -106,13 +108,15 @@ class ClientCreateController extends GetxController {
       );
 
       if (created == null) {
-        Get.snackbar('Erro', 'Não foi possível cadastrar o cliente.');
+        Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCreateTheClient);
         return;
       }
 
       _refreshClientsListIfOpen();
-      Get.until((route) => route.settings.name == Routes.CLIENTS);
-      Get.snackbar('Sucesso', 'Cliente cadastrado com sucesso.');
+      Get.until((route) => route.settings.name == Routes.clients);
+      Get.snackbar(AppCopy.current.success, AppCopy.current.clientCreatedSuccessfully);
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCreateTheClient);
     } finally {
       isSaving.value = false;
     }
@@ -125,10 +129,8 @@ class ClientCreateController extends GetxController {
   }
 
   String formatDate(DateTime? date) {
-    if (date == null) return 'Selecionar data';
+    if (date == null) return AppCopy.current.selectDate;
 
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day/$month/${date.year}';
+    return AppCopy.date(date);
   }
 }

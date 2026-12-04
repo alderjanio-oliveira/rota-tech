@@ -1,11 +1,14 @@
+import 'package:app_tracking/ui/theme/app_spacing.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/ui/pages/infos/trip_details_page.dart';
 import 'package:flutter/material.dart';
 
 class TripItemMolecule extends StatelessWidget {
   final DeviceReminder item;
   final VoidCallback onCancel;
+  final VoidCallback? onMessage;
 
-  const TripItemMolecule({super.key, required this.item, required this.onCancel});
+  const TripItemMolecule({super.key, required this.item, required this.onCancel, this.onMessage});
 
   @override
   Widget build(BuildContext context) {
@@ -13,9 +16,9 @@ class TripItemMolecule extends StatelessWidget {
     final targetKm = item.reminder.thresholdDistance / 1000;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -24,14 +27,16 @@ class TripItemMolecule extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.device.name, style: Theme.of(context).textTheme.bodyLarge),
-                  const SizedBox(height: 4),
-                  Text(item.reminder.name, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                  const SizedBox(height: 8),
-                  Text('${traveledKm.toStringAsFixed(2)} / ${targetKm.toStringAsFixed(0)} km'),
+                  SizedBox(height: AppSpacing.xs),
+                  Text(item.reminder.name, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  SizedBox(height: AppSpacing.sm),
+                  Text('${AppCopy.number(traveledKm, 2)} / ${AppCopy.number(targetKm, 0)} km'),
                 ],
               ),
             ),
-            IconButton(tooltip: 'Cancelar lembrete', onPressed: onCancel, icon: const Icon(Icons.delete_outlined, size: 20)),
+            if (onMessage != null)
+              IconButton(tooltip: AppCopy.current.sendTargetWhatsapp, onPressed: onMessage, icon: const Icon(Icons.message_outlined)),
+            IconButton(tooltip: AppCopy.current.cancelReminder, onPressed: onCancel, icon: Icon(Icons.delete_outlined, size: 20)),
           ],
         ),
       ),

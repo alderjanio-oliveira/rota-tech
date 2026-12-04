@@ -1,10 +1,14 @@
+import 'dart:io';
+import 'package:app_tracking/data/command_dispatch_exception.dart';
+import 'package:flutter/foundation.dart';
+import 'dart:async';
+import 'package:app_tracking/data/client_devices_exception.dart';
 // lib/core/services/traccar/traccar_service.dart
 import 'dart:convert';
 import 'package:app_tracking/app/models/client_model.dart';
 import 'package:app_tracking/core/services/api_helper.dart';
 import 'package:app_tracking/core/services/local_billing_config_service.dart';
 import 'package:app_tracking/core/services/user_session_service.dart';
-import 'package:app_tracking/core/utils/api.dart';
 import 'package:app_tracking/ui/models/daily_distance.dart';
 import 'package:app_tracking/ui/models/daily_km_model.dart';
 import 'package:get/get.dart';
@@ -83,42 +87,37 @@ class TraccarService extends GetxService {
     final url = Uri.parse('$baseUrl/positions');
     final response = await http.get(url, headers: _buildHeaders());
 
-    if (response.statusCode != 200) return [];
+    if (response.statusCode != 200) throw Exception('Positions HTTP ${response.statusCode}');
     return json.decode(response.body);
   }
 
-  generateCommand(int deviceId, String command) async {
-    final url = Uri.parse('$baseUrl/commands');
-
-    final response = await http.post(
-      url,
-      headers: _buildHeaders(),
-      body: json.encode({'deviceId': deviceId, 'type': command, 'description': ''}),
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      return data;
-    } else {
-      return null;
-    }
-  }
-
   Future<bool> sendCommand(int deviceId, String command) async {
-    // 1) gerar
-    final commandData = await generateCommand(deviceId, command);
-    if (commandData == null) return false;
-
-    // 2) enviar
-    final sendUrl = Uri.parse('$baseUrl/commands/send');
-
-    final sendResponse = await http.post(
-      sendUrl,
-      headers: _buildHeaders(),
-      body: json.encode({'id': commandData['id'], 'deviceId': deviceId}),
-    );
-
-    return sendResponse.statusCode == 200;
+    try {
+      // Dispatch the full command directly; do not require permission to create saved templates.
+      final response = await apiHelper
+          .postJson({
+            'deviceId': deviceId,
+            'type': command,
+            'textChannel': false,
+            'attributes': <String, dynamic>{},
+          }, '$baseUrl/commands/send')
+          .timeout(const Duration(seconds: 15));
+      if (response is! http.Response) throw const CommandDispatchException(CommandFailure.rejected);
+      if (kDebugMode) debugPrint('[traccar-command] HTTP ${response.statusCode}');
+      if (response.statusCode == 200 || response.statusCode == 202) return true;
+      throw CommandDispatchException(switch (response.statusCode) {
+        401 => CommandFailure.sessionExpired,
+        403 => CommandFailure.forbidden,
+        409 => CommandFailure.conflict,
+        _ => CommandFailure.rejected,
+      }, statusCode: response.statusCode);
+    } on TimeoutException {
+      throw const CommandDispatchException(CommandFailure.timeout);
+    } on SocketException {
+      throw const CommandDispatchException(CommandFailure.network);
+    } on http.ClientException {
+      throw const CommandDispatchException(CommandFailure.network);
+    }
   }
 
   Map<String, String> _buildHeaders() {
@@ -241,36 +240,75 @@ class TraccarService extends GetxService {
     }).toList();
   }
 
-  Future<List<Map<String, dynamic>>> getDevicesPerUser() async {
-    final response = await apiHelper.get(Api().permissions);
-    if (response.statusCode != 200) {
-      throw Exception('Erro ao buscar dispositivos por usuário: ${response.statusCode}');
-    }
-
-    final List data = json.decode(response.body);
-
-    final permissions = <Map<String, dynamic>>[];
-
-    for (final item in data) {
-      final userId = _toInt(item['userId']);
-      final deviceId = _toInt(item['deviceId']);
-
-      if (userId != null && deviceId != null) {
-        permissions.add({'userId': userId, 'deviceId': deviceId});
-      }
-
-      final devices = item['devices'];
-      if (userId != null && devices is List) {
-        for (final device in devices) {
-          final id = device is Map ? _toInt(device['id']) : _toInt(device);
-          if (id != null) {
-            permissions.add({'userId': userId, 'deviceId': id});
-          }
+  /// Admins can fetch the complete user/device relation in one request.
+  /// Both permission keys are mandatory, even when zero means all records.
+  Future<List<Map<String, dynamic>>> getDevicesPerUser({required Iterable<int> userIds}) async {
+    final ids = userIds.toSet();
+    if (ids.isEmpty) return [];
+    if (session.isAdmin.value) {
+      try {
+        final permissions = await _clientDevicesGet('$baseUrl/permissions?userId=0&deviceId=0');
+        final devices = await _clientDevicesGet('$baseUrl/devices?all=true&excludeAttributes=true');
+        final deviceMap = {
+          for (final device in devices) _linkId(device['id']): {...device, 'id': _linkId(device['id'])},
+        };
+        final result = <Map<String, dynamic>>[];
+        for (final permission in permissions) {
+          final userId = _linkId(permission['userId']);
+          final deviceId = _linkId(permission['deviceId']);
+          if (userId == null || deviceId == null) throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+          if (!ids.contains(userId)) continue;
+          final device = deviceMap[deviceId];
+          if (device == null) throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+          result.add({'userId': userId, 'deviceId': deviceId, 'device': device});
         }
+        return result;
+      } on ClientDevicesException catch (error) {
+        if (error.statusCode == 401) rethrow;
+        // Some deployments do not expose the bulk permission resource.
+        // The filtered devices resource also supports manager accounts.
       }
     }
+    final list = ids.toList();
+    final links = <Map<String, dynamic>>[];
+    for (var offset = 0; offset < list.length; offset += 4) {
+      final results = await Future.wait(
+        list.skip(offset).take(4).map((userId) async {
+          final devices = await _clientDevicesGet('$baseUrl/devices?userId=$userId&excludeAttributes=true');
+          return devices.map((device) {
+            final deviceId = _linkId(device['id']);
+            if (deviceId == null) throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+            return <String, dynamic>{
+              'userId': userId,
+              'deviceId': deviceId,
+              'device': {...device, 'id': deviceId},
+            };
+          }).toList();
+        }),
+      );
+      links.addAll(results.expand((batch) => batch));
+    }
+    return links;
+  }
 
-    return permissions;
+  int? _linkId(dynamic value) => value is int ? value : int.tryParse(value?.toString() ?? '');
+
+  Future<List<Map<String, dynamic>>> _clientDevicesGet(String url) async {
+    try {
+      final response = await apiHelper.get(url).timeout(const Duration(seconds: 20));
+      if (kDebugMode && response is http.Response) {
+        debugPrint('[client-devices] ${Uri.parse(url).path}: HTTP ${response.statusCode}');
+      }
+      if (response is! http.Response) throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+      if (response.statusCode != 200) throw ClientDevicesException(ClientDevicesFailure.request, statusCode: response.statusCode);
+      final data = jsonDecode(response.body);
+      if (data is! List || data.any((item) => item is! Map)) throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+      return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    } on TimeoutException {
+      throw const ClientDevicesException(ClientDevicesFailure.timeout);
+    } on FormatException {
+      throw const ClientDevicesException(ClientDevicesFailure.invalidResponse);
+    }
   }
 
   Future<bool> renewClientContract(ClientModel client) async {
@@ -387,12 +425,6 @@ class TraccarService extends GetxService {
     final day = date.day.toString().padLeft(2, '0');
 
     return '${date.year}-$month-$day';
-  }
-
-  int? _toInt(dynamic value) {
-    if (value is int) return value;
-    if (value is String) return int.tryParse(value);
-    return null;
   }
 
   /// Evita jogar página de erro HTML/JSON gigante direto numa snackbar.

@@ -12,11 +12,11 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = color ?? Theme.of(context).colorScheme.onSurface.withOpacity(0.35);
+    final tone = color ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35);
 
     return Container(
       padding: EdgeInsets.all(size * 0.28),
-      decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withOpacity(0.12)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: 0.12)),
       child: Icon(icon, size: size, color: tone),
     );
   }

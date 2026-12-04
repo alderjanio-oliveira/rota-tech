@@ -1,3 +1,6 @@
+import 'package:app_tracking/core/config/trip_alert_config.dart';
+import 'package:app_tracking/core/services/app_preferences.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'dart:convert';
 
 import 'package:app_tracking/app/services/reverse_geocode_service.dart';
@@ -13,7 +16,6 @@ import 'package:app_tracking/data/distance_reminder_model.dart';
 import 'package:app_tracking/data/vehicle_state.dart';
 import 'package:app_tracking/ui/model/app_notification_model.dart';
 import 'package:app_tracking/ui/model/notification_config_model.dart';
-import 'package:app_tracking/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_storage/get_storage.dart';
@@ -25,9 +27,10 @@ void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     WidgetsFlutterBinding.ensureInitialized();
     await GetStorage.init();
+    await AppPreferences.instance.initialize(observeSystem: false);
     await dotenv.load();
 
-    if (task == Constants.taskTripAlert) {
+    if (task == TripAlertConfig.task) {
       // Essa task roda sozinha em background, sem UI: qualquer exceção não
       // tratada aqui derruba o isolate e o Android trata como o app tendo
       // "parado". Também é uma cadeia de one-off tasks que se reagendam
@@ -51,8 +54,9 @@ void callbackDispatcher() {
         await vehicleState.load();
 
         final configJson = NoticationConfigService().getNotificationConfig();
-        final config =
-            configJson == null ? NotificationConfigModel() : NotificationConfigModel.fromJson(Map<String, dynamic>.from(configJson));
+        final config = configJson == null
+            ? NotificationConfigModel()
+            : NotificationConfigModel.fromJson(Map<String, dynamic>.from(configJson));
         if (!config.isEnabled) {
           return Future.value(true);
         }
@@ -76,8 +80,8 @@ void callbackDispatcher() {
               final notification = AppNotificationModel(
                 id: 'charge-${device.id}-${DateTime.now().millisecondsSinceEpoch}',
                 type: 'charge',
-                title: 'Bateria desconectada',
-                body: 'Veículo ${device.name} teve a bateria desconectada.',
+                title: AppCopy.current.powerDisconnected,
+                body: AppCopy.current.powerDisconnectedBody(device.name),
                 createdAt: DateTime.now(),
                 deviceId: device.id,
                 deviceName: device.name,
@@ -99,12 +103,11 @@ void callbackDispatcher() {
             final remindersJson = jsonDecode(remindersResponse.body);
             if (remindersJson is! List) continue;
 
-            final pending =
-                remindersJson
-                    .whereType<Map>()
-                    .map((e) => DistanceReminder.fromJson(Map<String, dynamic>.from(e)))
-                    .where((r) => r.isPending)
-                    .toList();
+            final pending = remindersJson
+                .whereType<Map>()
+                .map((e) => DistanceReminder.fromJson(Map<String, dynamic>.from(e)))
+                .where((r) => r.isPending)
+                .toList();
             if (pending.isEmpty) continue;
 
             final reminder = pending.first;
@@ -115,7 +118,7 @@ void callbackDispatcher() {
 
             // Sobe a cadência pra hora em hora quando algum veículo está
             // perto da meta — mesmo que ainda não tenha batido.
-            if (remainingKm <= Constants.tripAlertHourlyThresholdKm) {
+            if (remainingKm <= TripAlertConfig.hourlyThresholdKm) {
               hasNearTargetVehicle = true;
             }
 
@@ -131,8 +134,8 @@ void callbackDispatcher() {
               final notification = AppNotificationModel(
                 id: 'trip-${device.id}-${DateTime.now().millisecondsSinceEpoch}',
                 type: 'trip',
-                title: 'Meta de km atingida',
-                body: 'Veículo ${device.name} atingiu ${traveledKm.toStringAsFixed(2)} km.',
+                title: AppCopy.current.mileageTargetReached,
+                body: AppCopy.current.mileageReachedBody(device.name, AppCopy.number(traveledKm, 2)),
                 createdAt: DateTime.now(),
                 deviceId: device.id,
                 deviceName: device.name,
@@ -155,7 +158,12 @@ void callbackDispatcher() {
         await notificationStore.saveActiveTripAlerts(nextActiveTripAlerts);
 
         if (tripMessages.isNotEmpty) {
-          await notificationService.show(title: 'Alerta de quilometragem', body: tripMessages.join('\n'), id: 1, payload: 'notifications');
+          await notificationService.show(
+            title: AppCopy.current.mileageAlert,
+            body: tripMessages.join('\n'),
+            id: 1,
+            payload: 'notifications',
+          );
         }
       } catch (_) {
         // Falha de rede/parseamento/etc: ignora esse ciclo, mas não deixa
@@ -171,11 +179,11 @@ void callbackDispatcher() {
 }
 
 Future<void> scheduleNextTripAlert({required bool hasNearTargetVehicle}) async {
-  final minutes = hasNearTargetVehicle ? Constants.tripAlertHourlyFrequencyMinutes : Constants.tripAlertNormalFrequencyMinutes;
+  final minutes = hasNearTargetVehicle ? TripAlertConfig.hourlyFrequencyMinutes : TripAlertConfig.normalFrequencyMinutes;
 
   await Workmanager().registerOneOffTask(
-    Constants.taskTripAlertNext,
-    Constants.taskTripAlert,
+    TripAlertConfig.nextTask,
+    TripAlertConfig.task,
     initialDelay: Duration(minutes: minutes),
     existingWorkPolicy: ExistingWorkPolicy.replace,
   );

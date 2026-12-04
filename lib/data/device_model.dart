@@ -1,9 +1,16 @@
+import 'package:app_tracking/data/telemetry_values.dart';
 import 'package:get/get.dart';
+
+const _unchanged = Object();
 
 class DeviceModel {
   final int id;
   final String name;
   final String status;
+  final DateTime? lastUpdate;
+  final DateTime? positionTime;
+  final DateTime? telemetryTime;
+  final bool? gpsValid;
   final DeviceAttributes attributes;
   final int? lastPositionId;
   final RxBool loading = false.obs;
@@ -24,6 +31,10 @@ class DeviceModel {
     required this.id,
     required this.name,
     required this.status,
+    this.lastUpdate,
+    this.positionTime,
+    this.telemetryTime,
+    this.gpsValid,
     required this.attributes,
     this.lastPositionId,
     this.uniqueId,
@@ -35,7 +46,8 @@ class DeviceModel {
     return DeviceModel(
       id: json['id'],
       name: json['name'],
-      status: json['status'],
+      status: json['status'] ?? 'unknown',
+      lastUpdate: DateTime.tryParse(json['lastUpdate']?.toString() ?? ''),
       attributes: DeviceAttributes.fromJson(json['attributes'] ?? {}),
       lastPositionId: json['lastPositionId'],
       uniqueId: json['uniqueId'],
@@ -43,15 +55,31 @@ class DeviceModel {
     );
   }
 
-  DeviceModel copyWith({DeviceAttributes? attributes, int? lastPositionId, bool? positionLoaded}) {
+  DeviceModel copyWith({
+    DeviceAttributes? attributes,
+    String? name,
+    Object? uniqueId = _unchanged,
+    Object? phone = _unchanged,
+    int? lastPositionId,
+    bool? positionLoaded,
+    String? status,
+    DateTime? lastUpdate,
+    Object? positionTime = _unchanged,
+    Object? gpsValid = _unchanged,
+    DateTime? telemetryTime,
+  }) {
     return DeviceModel(
       id: id,
-      name: name,
-      status: status,
+      name: name ?? this.name,
+      status: status ?? this.status,
+      lastUpdate: lastUpdate ?? this.lastUpdate,
+      positionTime: identical(positionTime, _unchanged) ? this.positionTime : positionTime as DateTime?,
+      telemetryTime: telemetryTime ?? this.telemetryTime,
+      gpsValid: identical(gpsValid, _unchanged) ? this.gpsValid : gpsValid as bool?,
       attributes: attributes ?? this.attributes,
       lastPositionId: lastPositionId ?? this.lastPositionId,
-      uniqueId: uniqueId,
-      phone: phone,
+      uniqueId: identical(uniqueId, _unchanged) ? this.uniqueId : uniqueId as String?,
+      phone: identical(phone, _unchanged) ? this.phone : phone as String?,
       positionLoaded: positionLoaded ?? this.positionLoaded,
     );
   }
@@ -65,26 +93,29 @@ class DeviceModel {
 
 class DeviceAttributes {
   final bool? ignition;
+  final bool? motion;
   RxnBool lockState;
   final bool? charge;
   final double? totalDistance;
   final String? address;
 
-  DeviceAttributes({required this.ignition, required this.lockState, this.charge, this.totalDistance, this.address});
+  DeviceAttributes({required this.ignition, required this.lockState, this.motion, this.charge, this.totalDistance, this.address});
 
   factory DeviceAttributes.fromJson(Map<String, dynamic> json) {
     return DeviceAttributes(
-      ignition: json['ignition'] ?? false,
-      lockState: RxnBool(json['lockState']),
-      charge: json['charge'],
+      ignition: TelemetryValues.boolean(json['ignition']),
+      motion: TelemetryValues.boolean(json['motion']),
+      lockState: RxnBool(TelemetryValues.boolean(json['blocked'] ?? json['lockState'])),
+      charge: TelemetryValues.boolean(json['charge']),
       totalDistance: json['totalDistance']?.toDouble(),
       address: json['address'],
     );
   }
 
-  DeviceAttributes copyWith({bool? ignition, RxnBool? lockState, bool? charge, double? totalDistance, String? address}) {
+  DeviceAttributes copyWith({bool? ignition, bool? motion, RxnBool? lockState, bool? charge, double? totalDistance, String? address}) {
     return DeviceAttributes(
       ignition: ignition ?? this.ignition,
+      motion: motion ?? this.motion,
       lockState: lockState ?? this.lockState,
       charge: charge ?? this.charge,
       totalDistance: totalDistance ?? this.totalDistance,

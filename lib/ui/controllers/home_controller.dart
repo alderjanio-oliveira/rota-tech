@@ -1,3 +1,9 @@
+import 'package:app_tracking/data/device_model.dart';
+import 'package:app_tracking/utils/vehicle_search.dart';
+import 'package:app_tracking/data/telemetry_values.dart';
+import 'package:app_tracking/core/i18n/command_failure_copy.dart';
+import 'package:app_tracking/core/config/storage_keys.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'dart:async';
 
 import 'package:app_tracking/app/services/reverse_geocode_service.dart';
@@ -7,7 +13,6 @@ import 'package:app_tracking/core/services/position_event_handler.dart';
 import 'package:app_tracking/core/services/traccar_socket_service.dart';
 import 'package:app_tracking/core/services/user_session_service.dart';
 import 'package:app_tracking/data/vehicle_state.dart';
-import 'package:app_tracking/utils/constants.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -28,14 +33,17 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   /// pra continuar no mesmo modo mesmo se o controller for recriado (app
   /// fechado/reaberto).
   final _storage = GetStorage();
-  late final RxBool isMapView = (_storage.read<bool>(Constants.homeViewModeKey) ?? false).obs;
+  late final RxBool isMapView = (_storage.read<bool>(StorageKeys.homeViewMode) ?? false).obs;
 
   /// Texto de busca — filtra a lista e, quando casa com um único device,
   /// centraliza o mapa nele.
   final RxString search = ''.obs;
+  List<DeviceModel> get filteredVehicles => vehicles.list.where((device) => VehicleSearch.matches(device.name, search.value)).toList();
   final TextEditingController searchController = TextEditingController();
 
-  Timer? _timer;
+  Future<void>? _refreshFuture;
+  Worker? _connectionWorker;
+  bool _hasConnected = false;
 
   HomeController({
     required this.traccarService,
@@ -50,16 +58,23 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   void onInit() async {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
-    await _init();
+    _hasConnected = socketService.connected.value;
+    _connectionWorker = ever<bool>(socketService.connected, (connected) {
+      if (!connected) return;
+      if (_hasConnected && !isClosed) unawaited(loadDevices());
+      _hasConnected = true;
+    });
     _connectSocket();
+    await _init();
+    if (isClosed) return;
     NotificationService.openPendingNavigation();
   }
 
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
-    socketService.disconnect();
+    _connectionWorker?.dispose();
+    socketService.removeListener(_onSocketData);
     searchController.dispose();
     super.onClose();
   }
@@ -67,13 +82,15 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      socketService.reconnect();
+      unawaited(loadDevices());
       NotificationService.openPendingNavigation();
     }
   }
 
   void toggleMapView() {
     isMapView.value = !isMapView.value;
-    _storage.write(Constants.homeViewModeKey, isMapView.value);
+    _storage.write(StorageKeys.homeViewMode, isMapView.value);
   }
 
   void clearSearch() {
@@ -95,19 +112,26 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   }
 
   void _onSocketData(Map<String, dynamic> data) {
+    if (data['devices'] is List) vehicles.updateDeviceStatuses(data['devices']);
     final positions = data['positions'];
-    if (positions == null) return;
+    if (positions is! List) return;
 
     for (final pos in positions) {
-      final deviceId = pos['deviceId'];
+      if (pos is! Map) continue;
+      final deviceId = TelemetryValues.id(pos['deviceId']);
+      if (deviceId == null) continue;
       final index = vehicles.list.indexWhere((d) => d.id == deviceId);
       if (index == -1) continue;
-      final attrs = pos['attributes'] ?? {};
+      final attrs = TelemetryValues.attributes(pos['attributes']);
 
-      if (vehicles.list[index].attributes.ignition != attrs['ignition']) {
-        eventHandler.handle(deviceId, attrs, vehicles.list[index]);
-      }
-      vehicles.deviceUpdate(index, attrs);
+      eventHandler.handle(deviceId, attrs, vehicles.list[index]);
+      vehicles.deviceUpdate(
+        index,
+        attrs,
+        positionTime: DateTime.tryParse(pos['fixTime']?.toString() ?? ''),
+        sampledAt: DateTime.tryParse(pos['deviceTime']?.toString() ?? ''),
+        gpsValid: TelemetryValues.boolean(pos['valid']),
+      );
       vehicles.list.refresh();
     }
   }
@@ -118,26 +142,32 @@ class HomeController extends GetxController with WidgetsBindingObserver {
 
   Future<void> _init() async {
     await loadDevices();
-    // _timer = Timer.periodic(const Duration(seconds: 30), (_) => refreshStatus());
+    // _timer = Timer.periodic(Duration(seconds: 30), (_) => refreshStatus());
   }
 
   // =======================
   // DEVICES
   // =======================
 
-  Future<void> loadDevices() async {
-    try {
-      isLoading.value = true;
-      errorMessage.value = '';
-      await vehicles.loadDevices();
-      isLoading.value = false;
+  Future<void> loadDevices() => _refreshFuture ??= _refreshDevices().whenComplete(() => _refreshFuture = null);
 
-      // Posição e endereço continuam carregando com a lista já na tela
-      // (cards em skeleton até cada um ser preenchido).
-      await vehicles.loadPositionsAndAddresses();
-    } catch (e) {
-      errorMessage.value = 'Erro ao carregar dispositivos';
+  Future<void> _refreshDevices() async {
+    isLoading.value = true;
+    errorMessage.value = '';
+    try {
+      await vehicles.loadDevices().timeout(const Duration(seconds: 20));
+    } catch (_) {
+      if (!isClosed) errorMessage.value = AppCopy.current.couldNotLoadDevices;
+      return;
+    } finally {
       isLoading.value = false;
+    }
+    if (isClosed) return;
+    try {
+      await vehicles.loadPositionsAndAddresses(waitForAddresses: false).timeout(const Duration(seconds: 30));
+    } catch (_) {
+      // Keep the fleet and map mounted when a positions/address refresh fails.
+      if (!isClosed) errorMessage.value = AppCopy.current.couldNotLoadData;
     }
   }
 
@@ -146,16 +176,26 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   // =======================
 
   Future<void> sendCommand(int index, String command) async {
-    vehicles.list[index].loading.value = true;
-    final deviceId = vehicles.list[index].id;
+    if (index < 0 || index >= vehicles.list.length) return;
+    final device = vehicles.list[index];
+    if (vehicles.commandStates[device.id]?.pending == true) return;
+    device.loading.value = true;
+    final deviceId = device.id;
     try {
-      await traccarService.sendCommand(deviceId, command);
-      vehicles.list[index].attributes.lockState.value = command == 'engineStop';
-      vehicles.list.refresh();
+      final accepted = await vehicles.sendLockCommand(
+        deviceId,
+        command == 'engineStop',
+        () => traccarService.sendCommand(deviceId, command),
+      );
+      if (isClosed) return;
+      Get.snackbar(
+        AppCopy.current.commands,
+        accepted ? AppCopy.current.commandSentAwaitingTelemetry : commandFailureCopy(vehicles.commandErrors[deviceId]),
+      );
     } catch (_) {
-      errorMessage.value = 'Erro ao enviar comando';
+      if (!isClosed) Get.snackbar(AppCopy.current.commands, AppCopy.current.commandNetwork);
     } finally {
-      vehicles.list[index].loading.value = false;
+      device.loading.value = false;
     }
   }
 }

@@ -15,10 +15,13 @@ class GeoUtils {
     final double lat1 = start.latitude * pi / 180;
     final double lon1 = start.longitude * pi / 180;
 
-    final double lat2 = asin(sin(lat1) * cos(distanceMeters / _earthRadius) + cos(lat1) * sin(distanceMeters / _earthRadius) * cos(headingRad));
+    final double lat2 = asin(
+      sin(lat1) * cos(distanceMeters / _earthRadius) + cos(lat1) * sin(distanceMeters / _earthRadius) * cos(headingRad),
+    );
 
     final double lon2 =
-        lon1 + atan2(sin(headingRad) * sin(distanceMeters / _earthRadius) * cos(lat1), cos(distanceMeters / _earthRadius) - sin(lat1) * sin(lat2));
+        lon1 +
+        atan2(sin(headingRad) * sin(distanceMeters / _earthRadius) * cos(lat1), cos(distanceMeters / _earthRadius) - sin(lat1) * sin(lat2));
 
     return LatLng(lat2 * 180 / pi, lon2 * 180 / pi);
   }

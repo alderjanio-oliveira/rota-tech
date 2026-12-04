@@ -3,7 +3,12 @@ class DevicePosition {
   final String name;
   final double latitude;
   final double longitude;
-  final bool ignition;
+  final bool? ignition;
+  final String status;
+  final bool? motion;
+  final bool? gpsValid;
+  final DateTime? positionTime;
+  final DateTime? sampledAt;
   final double totalDistance;
   final double heading; // direção do veículo (graus)
 
@@ -22,6 +27,11 @@ class DevicePosition {
     required this.totalDistance,
     required this.heading,
     this.charge,
+    this.status = 'unknown',
+    this.motion,
+    this.gpsValid,
+    this.positionTime,
+    this.sampledAt,
     this.blocked,
   });
 
@@ -31,6 +41,11 @@ class DevicePosition {
     double? latitude,
     double? longitude,
     bool? ignition,
+    String? status,
+    bool? motion,
+    bool? gpsValid,
+    DateTime? positionTime,
+    DateTime? sampledAt,
     double? totalDistance,
     double? heading,
     bool? charge,
@@ -42,6 +57,11 @@ class DevicePosition {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       ignition: ignition ?? this.ignition,
+      status: status ?? this.status,
+      motion: motion ?? this.motion,
+      gpsValid: gpsValid ?? this.gpsValid,
+      positionTime: positionTime ?? this.positionTime,
+      sampledAt: sampledAt ?? this.sampledAt,
       totalDistance: totalDistance ?? this.totalDistance,
       heading: heading ?? this.heading,
       charge: charge ?? this.charge,

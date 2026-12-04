@@ -1,7 +1,9 @@
+import 'package:app_tracking/data/telemetry_values.dart';
+import 'package:app_tracking/core/i18n/command_failure_copy.dart';
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'dart:async';
 import 'package:app_tracking/app/services/directions_service.dart';
 import 'package:app_tracking/core/services/vehicle_motion_egine.dart';
-import 'package:app_tracking/data/device_model.dart';
 import 'package:app_tracking/data/vehicle_state.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -27,6 +29,13 @@ class MapCustomController extends GetxController {
 
   final devices = <DevicePosition>[].obs;
   final loading = false.obs;
+  final loadError = RxnString();
+  int _loadGeneration = 0;
+  bool _disposed = false;
+  Future<void>? _loadFuture;
+  Worker? _connectionWorker;
+  Worker? _fleetWorker;
+  bool _hasConnected = false;
 
   /// Trilhas por device — lista de TRECHOS (cada trecho é uma sequência
   /// contínua de pontos). Um hiato sem posição real (tela bloqueada, sem
@@ -65,6 +74,11 @@ class MapCustomController extends GetxController {
 
   @override
   void onClose() {
+    _disposed = true;
+    ++_loadGeneration;
+    onPositionUpdated = null;
+    _connectionWorker?.dispose();
+    _fleetWorker?.dispose();
     socketService.removeListener(_onSocketData);
 
     for (var engine in _motionEngines.values) {
@@ -86,6 +100,21 @@ class MapCustomController extends GetxController {
     _deviceId = deviceId;
     _deviceIds = deviceIds;
     this.filterLabel.value = filterLabel;
+    _connectionWorker ??= ever<bool>(socketService.connected, (connected) {
+      if (!connected) return;
+      if (_hasConnected && !_disposed) unawaited(loadDevices());
+      _hasConnected = true;
+    });
+    _hasConnected = socketService.connected.value;
+    _fleetWorker ??= ever(vehicle.list, (_) {
+      final fleet = {for (final device in vehicle.list) device.id: device};
+      for (var i = 0; i < devices.length; i++) {
+        final model = fleet[devices[i].id];
+        if (model != null && (model.name != devices[i].name || model.status != devices[i].status)) {
+          devices[i] = devices[i].copyWith(name: model.name, status: model.status);
+        }
+      }
+    });
     loadDevices();
     _connectSocket();
   }
@@ -102,26 +131,59 @@ class MapCustomController extends GetxController {
   // LOAD INITIAL POSITIONS
   // ===============================
 
-  Future<void> loadDevices() async {
+  Future<void> loadDevices() {
+    if (_disposed) return Future.value();
+    return _loadFuture ??= _refreshPositions().whenComplete(() => _loadFuture = null);
+  }
+
+  Future<void> _refreshPositions() async {
+    final generation = ++_loadGeneration;
+    if (_disposed) return;
     loading.value = true;
+    loadError.value = null;
 
     try {
-      final positions = await traccarService.getAllPositions();
-
-      final list = positions.map<DevicePosition>((p) {
-        DeviceModel hasVehicle = vehicle.list.firstWhere((i) => i.id == p['deviceId']);
-        return DevicePosition(
-          id: p['deviceId'],
-          name: hasVehicle.name,
-          latitude: (p['latitude'] as num).toDouble(),
-          longitude: (p['longitude'] as num).toDouble(),
-          ignition: hasVehicle.attributes.ignition ?? p['attributes']?['ignition'] ?? p['attributes']?['motion'] ?? false,
-          totalDistance: (p['attributes']?['totalDistance'] ?? 0).toDouble(),
-          heading: (p['course'] ?? 0).toDouble(),
-          charge: hasVehicle.attributes.charge ?? p['attributes']?['charge'] as bool?,
-          blocked: hasVehicle.attributes.lockState.value ?? p['attributes']?['blocked'] as bool?,
+      final allPositions = await traccarService.getAllPositions().timeout(const Duration(seconds: 20));
+      if (_disposed || generation != _loadGeneration) return;
+      final fleet = {for (final device in vehicle.list) device.id: device};
+      final previous = {for (final device in devices) device.id: device};
+      final parsed = <int, DevicePosition>{};
+      for (final raw in allPositions) {
+        if (raw is! Map) continue;
+        final id = TelemetryValues.id(raw['deviceId']);
+        final model = fleet[id];
+        final lat = TelemetryValues.number(raw['latitude']);
+        final lng = TelemetryValues.number(raw['longitude']);
+        if (id == null || model == null || lat == null || lng == null || lat.abs() > 90 || lng.abs() > 180) continue;
+        final attrs = TelemetryValues.attributes(raw['attributes']);
+        final sampledAt = TelemetryValues.date(raw['deviceTime']);
+        final old = previous[id];
+        if (old?.sampledAt != null && (sampledAt == null || sampledAt.isBefore(old!.sampledAt!))) {
+          parsed[id] = old!.copyWith(name: model.name, status: model.status);
+          continue;
+        }
+        parsed[id] = DevicePosition(
+          id: id,
+          name: model.name,
+          status: model.status,
+          latitude: lat,
+          longitude: lng,
+          ignition: TelemetryValues.boolean(attrs['ignition']),
+          motion: TelemetryValues.boolean(attrs['motion']),
+          gpsValid: TelemetryValues.boolean(raw['valid']),
+          positionTime: TelemetryValues.date(raw['fixTime']),
+          sampledAt: sampledAt,
+          totalDistance: TelemetryValues.number(attrs['totalDistance']) ?? old?.totalDistance ?? 0,
+          heading: TelemetryValues.number(raw['course']) ?? 0,
+          charge: TelemetryValues.boolean(attrs['charge']),
+          blocked: TelemetryValues.boolean(attrs['blocked']),
         );
-      }).toList();
+      }
+      for (final old in previous.values) {
+        final model = fleet[old.id];
+        if (model != null) parsed.putIfAbsent(old.id, () => old.copyWith(name: model.name, status: model.status));
+      }
+      final list = parsed.values.toList();
 
       if (_deviceIds != null && _deviceIds!.isNotEmpty) {
         devices.value = list.where((d) => _deviceIds!.contains(d.id)).toList();
@@ -131,13 +193,21 @@ class MapCustomController extends GetxController {
         devices.value = list;
       }
 
-      // Inicializa trilhas e engines
-      for (var d in devices) {
-        trails[d.id] = [<LatLng>[]];
-        _initializeMotionEngine(d.id);
+      final ids = devices.map((device) => device.id).toSet();
+      for (final id in _motionEngines.keys.toList()) {
+        if (ids.contains(id)) continue;
+        _motionSubscriptions.remove(id)?.cancel();
+        _motionEngines.remove(id)?.dispose();
+        trails.remove(id);
       }
+      for (final device in devices) {
+        trails.putIfAbsent(device.id, () => [<LatLng>[]]);
+        _initializeMotionEngine(device.id);
+      }
+    } catch (_) {
+      if (!_disposed && generation == _loadGeneration) loadError.value = AppCopy.current.couldNotLoadData;
     } finally {
-      loading.value = false;
+      if (!_disposed && generation == _loadGeneration) loading.value = false;
     }
   }
 
@@ -150,10 +220,19 @@ class MapCustomController extends GetxController {
   }
 
   void _onSocketData(Map<String, dynamic> data) {
-    if (data['positions'] == null) return;
+    if (data['devices'] is List) {
+      vehicle.updateDeviceStatuses(data['devices']);
+      for (var i = 0; i < devices.length; i++) {
+        final current = vehicle.list.firstWhereOrNull((item) => item.id == devices[i].id);
+        if (current != null) devices[i] = devices[i].copyWith(status: current.status);
+      }
+    }
+    if (data['positions'] is! List) return;
 
     for (var pos in data['positions']) {
-      final deviceId = pos['deviceId'];
+      if (pos is! Map) continue;
+      final deviceId = TelemetryValues.id(pos['deviceId']);
+      if (deviceId == null) continue;
 
       final index = devices.indexWhere((d) => d.id == deviceId);
 
@@ -162,36 +241,49 @@ class MapCustomController extends GetxController {
       // Bateria/bloqueio atualizam sempre, mesmo sem mudança de posição.
       // Reconstrói explícito (não via copyWith) pra aceitar volta a `null`,
       // que copyWith não conseguiria distinguir de "não informado".
-      final attrs = pos['attributes'] ?? {};
-      final charge = attrs['charge'] as bool?;
-      final blocked = attrs['blocked'] as bool?;
+      final attrs = TelemetryValues.attributes(pos['attributes']);
+      final charge = TelemetryValues.boolean(attrs['charge']);
+      final blocked = TelemetryValues.boolean(attrs['blocked']);
       final current = devices[index];
-      if (charge != current.charge || blocked != current.blocked) {
-        devices[index] = DevicePosition(
-          id: current.id,
-          name: current.name,
-          latitude: current.latitude,
-          longitude: current.longitude,
-          ignition: current.ignition,
-          totalDistance: current.totalDistance,
-          heading: current.heading,
-          charge: charge,
-          blocked: blocked,
+      final sampledAt = DateTime.tryParse(pos['deviceTime']?.toString() ?? '');
+      if (sampledAt != null && current.sampledAt != null && sampledAt.isBefore(current.sampledAt!)) continue;
+      devices[index] = DevicePosition(
+        id: current.id,
+        name: current.name,
+        latitude: current.latitude,
+        longitude: current.longitude,
+        ignition: TelemetryValues.boolean(attrs['ignition']),
+        motion: TelemetryValues.boolean(attrs['motion']),
+        status: vehicle.list.firstWhereOrNull((d) => d.id == deviceId)?.status ?? current.status,
+        gpsValid: TelemetryValues.boolean(pos['valid']),
+        positionTime: DateTime.tryParse(pos['fixTime']?.toString() ?? ''),
+        sampledAt: sampledAt,
+        totalDistance: TelemetryValues.number(attrs['totalDistance']) ?? current.totalDistance,
+        heading: TelemetryValues.number(pos['course']) ?? current.heading,
+        charge: charge,
+        blocked: blocked,
+      );
+      final vehicleIndex = vehicle.list.indexWhere((d) => d.id == deviceId);
+      if (vehicleIndex >= 0) {
+        vehicle.deviceUpdate(
+          vehicleIndex,
+          attrs,
+          sampledAt: DateTime.tryParse(pos['deviceTime']?.toString() ?? ''),
+          positionTime: DateTime.tryParse(pos['fixTime']?.toString() ?? ''),
+          gpsValid: TelemetryValues.boolean(pos['valid']),
         );
       }
 
-      final newLat = (pos['latitude'] as num).toDouble();
-      final newLng = (pos['longitude'] as num).toDouble();
+      final newLat = TelemetryValues.number(pos['latitude']);
+      final newLng = TelemetryValues.number(pos['longitude']);
+      if (newLat == null || newLng == null || newLat.abs() > 90 || newLng.abs() > 180) continue;
 
-      final heading = (pos['course'] ?? 0).toDouble();
+      final heading = TelemetryValues.number(pos['course']) ?? 0;
 
       _lastHeading[deviceId] = heading;
 
-      final speedKmh = pos['speed'] != null ? (pos['speed'] as num).toDouble() : null;
-
-      if (devices[index].latitude == newLat && devices[index].longitude == newLng) {
-        continue;
-      }
+      final speedKnots = TelemetryValues.number(pos['speed']);
+      final speedKmh = speedKnots == null ? null : speedKnots * 1.852;
 
       // Atualiza engine (NÃO atualiza device direto)
       _motionEngines[deviceId]?.updateRealPosition(newPosition: LatLng(newLat, newLng), heading: heading, speedKmh: speedKmh);
@@ -203,6 +295,7 @@ class MapCustomController extends GetxController {
   // ===============================
 
   void _initializeMotionEngine(int deviceId) {
+    if (_motionSubscriptions.containsKey(deviceId)) return;
     _motionEngines.putIfAbsent(deviceId, () => VehicleMotionEngine());
 
     _motionSubscriptions[deviceId] = _motionEngines[deviceId]!.stream.listen((update) {
@@ -272,26 +365,18 @@ class MapCustomController extends GetxController {
   // COMANDOS
   // ===============================
 
-  /// Bloqueia/desbloqueia o veículo e, se o comando for aceito, já reflete o
-  /// novo estado localmente (mesmo padrão otimista da lista).
+  /// Server acceptance never changes the reported physical lock state.
   Future<void> toggleLock(int deviceId, {required bool block}) async {
-    final index = devices.indexWhere((d) => d.id == deviceId);
-    if (index == -1) return;
-
-    final ok = await traccarService.sendCommand(deviceId, block ? 'engineStop' : 'engineResume');
-    if (!ok) return;
-
-    final current = devices[index];
-    devices[index] = DevicePosition(
-      id: current.id,
-      name: current.name,
-      latitude: current.latitude,
-      longitude: current.longitude,
-      ignition: current.ignition,
-      totalDistance: current.totalDistance,
-      heading: current.heading,
-      charge: current.charge,
-      blocked: block,
+    if (vehicle.commandStates[deviceId]?.pending == true) return;
+    final accepted = await vehicle.sendLockCommand(
+      deviceId,
+      block,
+      () => traccarService.sendCommand(deviceId, block ? 'engineStop' : 'engineResume'),
+    );
+    if (_disposed) return;
+    Get.snackbar(
+      AppCopy.current.commands,
+      accepted ? AppCopy.current.commandSentAwaitingTelemetry : commandFailureCopy(vehicle.commandErrors[deviceId]),
     );
   }
 
@@ -310,7 +395,7 @@ class MapCustomController extends GetxController {
 
       final origin = await _getCurrentPosition();
       if (origin == null) {
-        routeError.value = 'Não foi possível obter sua localização.';
+        routeError.value = AppCopy.current.couldNotGetYourLocation;
         return;
       }
 
@@ -320,13 +405,13 @@ class MapCustomController extends GetxController {
       );
 
       if (route == null) {
-        routeError.value = 'Não foi possível traçar a rota até o veículo.';
+        routeError.value = AppCopy.current.couldNotCalculateARouteToTheVehicle;
         return;
       }
 
       routeToDevice.value = route;
     } catch (e) {
-      routeError.value = 'Erro ao traçar rota: $e';
+      routeError.value = AppCopy.current.couldNotCalculateARouteToTheVehicle;
     } finally {
       isTracingRoute.value = false;
     }
@@ -347,7 +432,7 @@ class MapCustomController extends GetxController {
       return null;
     }
 
-    return Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
+    return Geolocator.getCurrentPosition(locationSettings: LocationSettings(accuracy: LocationAccuracy.high));
   }
 
   // ===============================

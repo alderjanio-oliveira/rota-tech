@@ -1,3 +1,4 @@
+import 'package:app_tracking/core/i18n/app_copy.dart';
 import 'package:app_tracking/app/services/device_admin_service.dart';
 import 'package:app_tracking/core/routes/app_routes.dart';
 import 'package:app_tracking/data/vehicle_state.dart';
@@ -26,23 +27,24 @@ class DeviceCreateController extends GetxController {
   }
 
   Future<void> scanInto(TextEditingController target) async {
-    final result = await Get.to<String>(() => const _BarcodeScanPage());
+    final result = await Get.to<String>(() => _BarcodeScanPage());
     if (result != null && result.isNotEmpty) {
       target.text = result;
     }
   }
 
   Future<void> save() async {
+    if (isSaving.value) return;
     if (nameController.text.trim().isEmpty) {
-      Get.snackbar('Nome obrigatório', 'Dê um nome pro dispositivo.');
+      Get.snackbar(AppCopy.current.nameRequired, AppCopy.current.enterADeviceName);
       return;
     }
     if (imeiController.text.trim().isEmpty) {
-      Get.snackbar('IMEI obrigatório', 'Informe ou escaneie o IMEI do rastreador.');
+      Get.snackbar(AppCopy.current.imeiRequired, AppCopy.current.enterOrScanTheTrackerSImei);
       return;
     }
     if (phoneController.text.trim().isEmpty) {
-      Get.snackbar('Telefone obrigatório', 'Informe ou escaneie o número do chip.');
+      Get.snackbar(AppCopy.current.phoneNumberRequired, AppCopy.current.enterOrScanTheSimPhoneNumber);
       return;
     }
 
@@ -55,7 +57,7 @@ class DeviceCreateController extends GetxController {
       );
 
       if (!result.ok) {
-        Get.snackbar('Erro', result.error ?? 'Não foi possível cadastrar o dispositivo.');
+        Get.snackbar(AppCopy.current.error, result.error ?? AppCopy.current.couldNotCreateTheDevice);
         return;
       }
 
@@ -66,12 +68,14 @@ class DeviceCreateController extends GetxController {
       final device = vehicleState.list.firstWhereOrNull((d) => d.id == result.id);
 
       if (device == null) {
-        Get.snackbar('Dispositivo cadastrado', 'Encontre "${result.name}" na lista pra configurar por SMS.');
-        Get.offNamed(Routes.HOME);
+        Get.snackbar(AppCopy.current.deviceAdded, AppCopy.current.deviceAddedHint(result.name ?? nameController.text));
+        Get.offNamed(Routes.home);
         return;
       }
 
-      Get.offNamed(Routes.VEHICLE_DETAILS, arguments: device);
+      Get.offNamed(Routes.vehicleDetails, arguments: device);
+    } catch (_) {
+      Get.snackbar(AppCopy.current.error, AppCopy.current.couldNotCreateTheDevice);
     } finally {
       isSaving.value = false;
     }
@@ -115,7 +119,7 @@ class _BarcodeScanPageState extends State<_BarcodeScanPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Escanear código')),
+      appBar: AppBar(title: Text(AppCopy.current.scanCode)),
       body: MobileScanner(controller: _controller, onDetect: _onDetect),
     );
   }

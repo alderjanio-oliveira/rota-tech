@@ -1,3 +1,4 @@
+import 'package:app_tracking/ui/theme/app_geometry.dart';
 import 'package:flutter/material.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -33,7 +34,12 @@ class AppScaffold extends StatelessWidget {
     final content = SafeArea(
       top: safeTop,
       bottom: safeBottom,
-      child: Padding(padding: padding ?? EdgeInsets.zero, child: body),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppGeometry.contentWidth),
+          child: Padding(padding: padding ?? EdgeInsets.zero, child: body),
+        ),
+      ),
     );
 
     return Scaffold(
